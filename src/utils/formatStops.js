@@ -24,6 +24,7 @@ function searchStops(diagram, train) {
 			if (diagram.railway.name == 'KT' && stationId === 'chr') return null;
 			if (diagram.railway.name == 'MR' && (stationId === 'okw' || stationId === 'hno')) return null;
 			if (diagram.railway.name == 'NK' && (stationId === 'kyw' || stationId === 'tmo')) return null;
+			if (diagram.railway.name == 'TT' && stationId === 'ktk' && sta.stopType === 2) return null;
 			if (sta.stopType === 1) {
 				return {
 					name: stationName,
@@ -54,7 +55,7 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 		before: [],
 		after: [],
 	};
-	if (depth > 10 || train.number == '') return result;
+	if (depth > 10 || (train.number == '' && !train.note?.includes('次'))) return result;
 	if (first) {
 		const lines = Array.from(
 			new Set(
@@ -84,13 +85,19 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 				if (beforeIndex === -1) return false;
 				return (
 					d.number == train.number &&
+					d.timetable._data[beforeIndex]?.stopType === train.timetable._data[afterIndex]?.stopType &&
 					(!(
 						Object.values(linesData).find((l) => l.json === resolveRosen(diagram.railway.name))?.isLoop ||
 						Object.values(linesData).find((l) => l.json === resolveRosen(line))?.isLoop
 					) ||
-						(d.timetable._data[beforeIndex]?.arrival ?
+						(d.timetable._data[beforeIndex]?.stopType === 1 ?
 							adjustTime(d.timetable._data[beforeIndex]?.arrival) < adjustTime(train.timetable._data[afterIndex]?.departure)
-						:	adjustTime(d.timetable._data[beforeIndex]?.departure) <= adjustTime(train.timetable._data[afterIndex]?.departure)))
+						:	adjustTime(d.timetable._data[beforeIndex]?.departure) <= adjustTime(train.timetable._data[afterIndex]?.departure))) &&
+					Math.abs(
+						adjustTime(train.timetable._data[afterIndex]?.departure) -
+							adjustTime(d.timetable._data[beforeIndex]?.arrival ?? d.timetable._data[beforeIndex]?.departure),
+					) <=
+						60 * 15
 				);
 			});
 		});
@@ -107,18 +114,24 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 						Object.values(linesData).find((l) => l.json === resolveRosen(beforeDiagram.railway.name))?.isLoop ||
 						Object.values(linesData).find((l) => l.json === resolveRosen(line))?.isLoop
 					) ||
-						(d.timetable._data[beforeIndex]?.arrival ?
+						(d.timetable._data[beforeIndex]?.stopType === 1 ?
 							adjustTime(d.timetable._data[beforeIndex]?.arrival) < adjustTime(train.timetable._data[afterIndex]?.departure)
 						:	adjustTime(d.timetable._data[beforeIndex]?.departure) <= adjustTime(train.timetable._data[afterIndex]?.departure)))
 				);
 			});
+
+			const averageTime =
+				(before.timetable._data[before.timetable.firstStationIndex]?.departure +
+					before.timetable._data[before.timetable.terminalStationIndex]?.arrival ??
+					before.timetable._data[before.timetable.terminalStationIndex]?.departure) / 2;
 
 			if (
 				checked.some(
 					(c) =>
 						c.line === beforeDiagram.railway.name &&
 						c.firstStationIndex === before.timetable.firstStationIndex &&
-						c.terminalStationIndex === before.timetable.terminalStationIndex,
+						c.terminalStationIndex === before.timetable.terminalStationIndex &&
+						c.time === averageTime,
 				)
 			) {
 				return result;
@@ -129,9 +142,9 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 			result.before.unshift(...beforeStops.slice(0, lastIndex !== -1 ? lastIndex + 1 : beforeStops.length));
 			if (
 				before.operations.some((op) => op.outerType === 'B') ||
-				(result.before[0].id === 'kry' && result.before[0].lineName === '刈田川線') ||
-				(result.before[0].id === 'hns' && result.before[0].lineName === '師崎線') ||
-				(result.before[0].id === 'tsn' && result.before[0].lineName === '内田面線')
+				(result.before[0].id === 'kry' && result.before[0].lineName === 'kt') ||
+				(result.before[0].id === 'hns' && result.before[0].lineName === 'mr') ||
+				(result.before[0].id === 'tsn' && result.before[0].lineName === 'ud')
 			) {
 				const befores = await searchOuter(
 					before,
@@ -145,6 +158,7 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 							line: beforeDiagram.railway.name,
 							firstStationIndex: before.timetable.firstStationIndex,
 							terminalStationIndex: before.timetable.terminalStationIndex,
+							time: averageTime,
 						},
 					],
 					depth + 1,
@@ -154,6 +168,7 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 		}
 	}
 	if (last) {
+		const number = train.note?.includes('次') ? train.note.replace('次', '') : train.number;
 		const lines = Array.from(
 			new Set(
 				Object.values(nodes)
@@ -163,7 +178,7 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 		)
 			.filter(
 				(route) =>
-					numberList[resolveRosen(route)]?.includes(String(train.number)) &&
+					numberList[resolveRosen(route)]?.includes(String(number)) &&
 					(resolveRosen(route) != resolveRosen(line) ||
 						(linesData[route].isLoop && [linesData[route].stations[0].id, linesData[route].stations.at(-1).id].includes(last))),
 			)
@@ -180,14 +195,20 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 						diagram.railway.stations.findIndex((sta) => id(sta.name) === last)
 					:	diagram.railway.stations.toReversed().findIndex((sta) => id(sta.name) === last);
 				return (
-					d.number == train.number &&
+					d.number == number &&
+					d.timetable._data[afterIndex]?.stopType === train.timetable._data[beforeIndex]?.stopType &&
 					(!(
 						Object.values(linesData).find((l) => l.json === resolveRosen(diagram.railway.name))?.isLoop ||
 						Object.values(linesData).find((l) => l.json === resolveRosen(line))?.isLoop
 					) ||
-						(train.timetable._data[beforeIndex]?.arrival ?
+						(train.timetable._data[beforeIndex]?.stopType === 1 ?
 							adjustTime(d.timetable._data[afterIndex]?.departure) > adjustTime(train.timetable._data[beforeIndex]?.arrival)
-						:	adjustTime(d.timetable._data[afterIndex]?.departure) >= adjustTime(train.timetable._data[beforeIndex]?.departure)))
+						:	adjustTime(d.timetable._data[afterIndex]?.departure) >= adjustTime(train.timetable._data[beforeIndex]?.departure))) &&
+					Math.abs(
+						adjustTime(d.timetable._data[afterIndex]?.departure) -
+							adjustTime(train.timetable._data[beforeIndex]?.arrival ?? train.timetable._data[beforeIndex]?.departure),
+					) <=
+						60 * 15
 				);
 			});
 		});
@@ -199,23 +220,29 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 					:	afterDiagram.railway.stations.toReversed().findIndex((sta) => id(sta.name) === last);
 				if (afterIndex === -1) return false;
 				return (
-					d.number == train.number &&
+					d.number == number &&
 					(!(
 						Object.values(linesData).find((l) => l.json === resolveRosen(afterDiagram.railway.name))?.isLoop ||
 						Object.values(linesData).find((l) => l.json === resolveRosen(line))?.isLoop
 					) ||
-						(train.timetable._data[beforeIndex]?.arrival ?
+						(train.timetable._data[beforeIndex]?.stopType === 1 ?
 							adjustTime(d.timetable._data[afterIndex]?.departure) > adjustTime(train.timetable._data[beforeIndex]?.arrival)
 						:	adjustTime(d.timetable._data[afterIndex]?.departure) >= adjustTime(train.timetable._data[beforeIndex]?.departure)))
 				);
 			});
+
+			const averageTime =
+				(after.timetable._data[after.timetable.firstStationIndex]?.departure +
+					after.timetable._data[after.timetable.terminalStationIndex]?.arrival ??
+					after.timetable._data[after.timetable.terminalStationIndex]?.departure) / 2;
 
 			if (
 				checked.some(
 					(c) =>
 						c.line === afterDiagram.railway.name &&
 						c.firstStationIndex === after.timetable.firstStationIndex &&
-						c.terminalStationIndex === after.timetable.terminalStationIndex,
+						c.terminalStationIndex === after.timetable.terminalStationIndex &&
+						c.time === averageTime,
 				)
 			) {
 				return result;
@@ -226,9 +253,9 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 			result.after.push(...afterStops.slice(firstIndex, afterStops.length));
 			if (
 				after.operations.some((op) => op.outerType === 'A') ||
-				(result.after.at(-1).id === 'kry' && result.after.at(-1).lineName === '刈田川線') ||
-				(result.after.at(-1).id === 'hns' && result.after.at(-1).lineName === '師崎線') ||
-				(result.after.at(-1).id === 'tsn' && result.after.at(-1).lineName === '内田面線')
+				(result.after.at(-1).id === 'kry' && result.after.at(-1).lineName === 'kt') ||
+				(result.after.at(-1).id === 'hns' && result.after.at(-1).lineName === 'mr') ||
+				(result.after.at(-1).id === 'tsn' && result.after.at(-1).lineName === 'ud')
 			) {
 				const afters = await searchOuter(
 					after,
@@ -242,6 +269,7 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 							line: afterDiagram.railway.name,
 							firstStationIndex: after.timetable.firstStationIndex,
 							terminalStationIndex: after.timetable.terminalStationIndex,
+							time: averageTime,
 						},
 					],
 					depth + 1,
@@ -271,14 +299,14 @@ export default async function formatStops(line, train) {
 
 	const before =
 		train.operations.some((op) => op.outerType === 'B') ||
-		(inner[0].id === 'kry' && inner[0].lineName === '刈田川線') ||
-		(inner[0].id === 'hns' && inner[0].lineName === '師崎線') ||
-		(inner[0].id === 'tsn' && inner[0].lineName === '内田面線');
+		(inner[0].id === 'kry' && inner[0].lineName === 'kt') ||
+		(inner[0].id === 'hns' && inner[0].lineName === 'mr') ||
+		(inner[0].id === 'tsn' && inner[0].lineName === 'ud');
 	const after =
 		train.operations.some((op) => op.outerType === 'A') ||
-		(inner.at(-1).id === 'kry' && inner.at(-1).lineName === '刈田川線') ||
-		(inner.at(-1).id === 'hns' && inner.at(-1).lineName === '師崎線') ||
-		(inner.at(-1).id === 'tsn' && inner.at(-1).lineName === '内田面線');
+		(inner.at(-1).id === 'kry' && inner.at(-1).lineName === 'kt') ||
+		(inner.at(-1).id === 'hns' && inner.at(-1).lineName === 'mr') ||
+		(inner.at(-1).id === 'tsn' && inner.at(-1).lineName === 'ud');
 
 	const outer = await searchOuter(train, before ? inner[0].id : null, after ? inner.at(-1).id : null, line, innerDiagram);
 
@@ -297,7 +325,7 @@ export default async function formatStops(line, train) {
 			});
 		} else if (i > 0 && preResult[i - 1].id === preResult[i].id) {
 			continue;
-		} else if ((preResult[i].id === 'obu' || preResult[i].id === 'ktk') && preResult[i].stopType === 'pass') {
+		} else if (preResult[i].id === 'obu' && preResult[i].stopType === 'pass') {
 			continue;
 		} else if (
 			linesData[preResult[i].lineName].code === 'KT' &&

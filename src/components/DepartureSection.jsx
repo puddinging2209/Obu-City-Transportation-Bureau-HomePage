@@ -20,7 +20,8 @@ import {
 	Typography,
 } from '@mui/material';
 
-import { addMyStationAtom, myStationsAtom, nearestStationAtom } from '../utils/Atom.js';
+import { addMyStationAtom, myStationsAtom, nearestStationAtom } from '../atom/atom.js';
+import { addToStationLogAtom, stationLogAtom } from '../atom/log.js';
 import searchNearestStation from '../utils/searchNearestStation.js';
 
 import DepartureCard from './DepartureCard.jsx';
@@ -36,6 +37,9 @@ export default function DepartureSection() {
 	const myStations = useAtomValue(myStationsAtom);
 	const addMyStation = useSetAtom(addMyStationAtom);
 
+	const stationLog = useAtomValue(stationLogAtom);
+	const addToStationLog = useSetAtom(addToStationLogAtom);
+
 	const [nearestStation, setNearestStation] = React.useState(null);
 
 	const [nearestAtom, setNearestAtom] = useAtom(nearestStationAtom);
@@ -43,34 +47,28 @@ export default function DepartureSection() {
 
 	const [isOpenSnackbar, setIsOpenSnackbar] = React.useState(false);
 
-	const updateVisited = (visited) => {
-		const updated = [];
-		for (const i in visited) {
-			const v = visited[i];
-			if (visited[i - 1]?.id === v.id) continue; // 同駅連続では更新しない
-			updated.push(v);
-		}
-		return updated;
-	};
-
 	const updateNearest = () => {
 		setLoadingNearest(true);
-		searchNearestStation()
-			.then((id) => {
+
+		navigator.geolocation.getCurrentPosition(
+			(pos) => {
+				const lat = pos.coords.latitude;
+				const lng = pos.coords.longitude;
+				const id = searchNearestStation({ lat, lng });
+
 				setLoadingNearest(false);
 				setNearestStation(id);
 				setNearestAtom(id);
 
-				const visited = localStorage.getItem('visitedStations') ? JSON.parse(localStorage.getItem('visitedStations')) : [];
-				if (visited.at(-1)?.id === id) return; // 同駅連続では更新しない
-				const newVisited = [...updateVisited(visited).toSorted((v1, v2) => v1.time - v2.time), { id, time: Date.now() }];
-				localStorage.setItem('visitedStations', JSON.stringify(newVisited));
-				if (newVisited.filter((v) => v.id === id).length === 1) setIsOpenSnackbar(true);
-			})
-			.catch(() => {
+				addToStationLog(id);
+				if (!new Set(stationLog.map((s) => s.id)).has(id)) setIsOpenSnackbar(true);
+			},
+			(err) => {
 				setLoadingNearest(false);
 				alert('位置情報の取得に失敗しました');
-			});
+			},
+			{ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+		);
 	};
 
 	React.useEffect(() => {
@@ -132,6 +130,7 @@ export default function DepartureSection() {
 										minHeight: 240,
 										position: 'relative',
 										flexShrink: 0,
+										borderRadius: 0.5,
 									}}
 								>
 									<Typography variant='body2' sx={{ mt: 2 }}>
@@ -168,6 +167,7 @@ export default function DepartureSection() {
 											minHeight: 240,
 											position: 'relative',
 											flexShrink: 0,
+											borderRadius: 0.5,
 										}}
 									>
 										<Typography variant='body2' sx={{ mt: 2 }}>

@@ -26,6 +26,9 @@ const cacheVersion = getOudCacheVersion();
 // https://vitejs.dev/config/
 export default defineConfig({
 	base: '/Obu-City-Transportation-Bureau-HomePage/',
+	optimizeDeps: {
+		exclude: ['maplibre-gl'],
+	},
 	build: {
 		outDir: 'docs',
 	},
@@ -43,6 +46,7 @@ export default defineConfig({
 			registerType: 'autoUpdate',
 			injectManifest: {
 				rollupFormat: 'iife',
+				maximumFileSizeToCacheInBytes: 5000000,
 			},
 			workbox: {
 				globPatterns: ['**/*.{js,css,html,ico,png,svg,txt}'],

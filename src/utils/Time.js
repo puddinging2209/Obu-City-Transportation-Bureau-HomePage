@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { getDefaultStore } from 'jotai';
 
-import { settingsAtom } from '../utils/Atom.js';
+import { settingsAtom } from '../atom/atom.js';
 
 const store = getDefaultStore();
 
@@ -19,7 +19,8 @@ export function toTime(seconds) {
 }
 
 export function toTimeString(seconds) {
-	const { showSeconds } = store.get(settingsAtom);
+	if (seconds == null) return '-';
+	const { showSeconds } = store.get(settingsAtom).general;
 	const timeObj = toTime(Number(seconds));
 	const hStr = String(timeObj.h);
 	const mStr = String(timeObj.m).padStart(2, '0');

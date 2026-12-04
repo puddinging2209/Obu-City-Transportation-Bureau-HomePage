@@ -6,7 +6,7 @@ import { useAtomValue } from 'jotai';
 
 import StopRow from './StopRow.jsx';
 
-import { settingsAtom } from '../utils/Atom.js';
+import { settingsAtom } from '../atom/atom.js';
 import formatStops from '../utils/formatStops.js';
 import { label } from '../utils/Station.js';
 import { LineContext } from './DepartureCard.jsx';
@@ -18,7 +18,10 @@ export default function TrainStopsDialog({ dep, line, isShowDialog, onClose, emp
 	const [multilayer, setMultilayer] = React.useState(0);
 	const theme = useTheme();
 
-	const showSeconds = useAtomValue(settingsAtom).showSeconds;
+	const typeColorMode =
+		theme.palette.mode === 'dark' && useAtomValue(settingsAtom).general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
+
+	const showSeconds = useAtomValue(settingsAtom).general.showSeconds;
 	const timeWidth = 42 * (!showSeconds ? 1 : 1.6);
 
 	React.useEffect(() => {
@@ -60,7 +63,7 @@ export default function TrainStopsDialog({ dep, line, isShowDialog, onClose, emp
 		<Dialog open={isShowDialog} onClose={onClose} TransitionProps={{ onEntered: scrollToDep }} scroll='paper' fullWidth>
 			<DialogTitle sx={{ pb: dep.multilayer ? 0 : '' }}>
 				{isShowDialog && (
-					<Box sx={{ borderBottom: `3px solid ${types[dep.typeName].color}` }}>
+					<Box sx={{ borderBottom: `3px solid ${types[dep.typeName].color[typeColorMode]}` }}>
 						<Typography variant='h6' sx={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
 							{!dep.multilayer ?
 								`${dep.typeName}${dep.train.name.replace(dep.typeName, '')} ${dep.train.count != '' ? `${dep.train.count}号` : ''} ${label(dep.terminal)}行`
@@ -113,11 +116,7 @@ export default function TrainStopsDialog({ dep, line, isShowDialog, onClose, emp
 					</Grid>
 				</Grid>
 				{stops?.map((stop) => {
-					const isEmphasized =
-						emphasized.map((s) => s.split(',')[0]).includes(stop.id) &&
-						(emphasized.some((s) => s.split(',')[1] === '') ||
-							emphasized.map((s) => Number(s.split(',')[1])).includes(stop.dep) ||
-							emphasized.map((s) => Number(s.split(',')[1])).includes(stop.arr));
+					const isEmphasized = emphasized.some((s) => [`${stop.id}`, `${stop.id},${stop.arr}`, `${stop.id},${stop.dep}`].includes(s));
 					return (
 						<StopRow
 							key={`${stop.name}${stop.dep ?? 'pass'}`}

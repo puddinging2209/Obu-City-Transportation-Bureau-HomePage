@@ -1,6 +1,10 @@
 import React from 'react';
 
 import { Box, Stack, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { useAtomValue } from 'jotai';
+
+import { settingsAtom } from '../atom/atom.js';
 
 import RouteStationRow from './RouteStationRow';
 
@@ -8,12 +12,12 @@ import operationalRoutes from '../data/operationalRoutes.json';
 import typesData from '../data/types.json';
 
 function EachRouteMap({ line, onClick, route }) {
-	if (!line) {
-		return <Typography sx={{ mt: 2 }}>路線を選択してください。</Typography>;
-	}
+	const theme = useTheme();
+	const settings = useAtomValue(settingsAtom);
 
-	const { name, stations } = line;
 	const [types, setTypes] = React.useState([]);
+
+	const typeColorMode = theme.palette.mode === 'dark' && settings.general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
 
 	React.useEffect(() => {
 		if (operationalRoutes[route.id]?.types) {
@@ -41,7 +45,12 @@ function EachRouteMap({ line, onClick, route }) {
 		const filteredTypes = route?.types?.length ? orderedTypes.filter((code) => route.types.includes(code)) : orderedTypes;
 
 		setTypes(filteredTypes);
-	}, [route, stations]);
+	}, [route, line]);
+
+	if (!line) {
+		return <Typography sx={{ mt: 2 }}>路線を選択してください。</Typography>;
+	}
+	const { isLoop, stations } = line;
 
 	return (
 		<Stack
@@ -59,15 +68,17 @@ function EachRouteMap({ line, onClick, route }) {
 					mx: 'auto',
 					borderRadius: 2,
 					bgcolor: 'background.paper',
-					overflowX: 'auto',
 				}}
 			>
 				<Stack
 					alignItems='left'
 					direction='row'
 					sx={{
-						position: 'relative',
+						position: 'sticky',
+						top: { xs: '56px', sm: '64px' },
+						zIndex: 5,
 						pl: '8px',
+						bgcolor: 'background.paper',
 					}}
 				>
 					{types.map((type) => (
@@ -85,7 +96,7 @@ function EachRouteMap({ line, onClick, route }) {
 								sx={{
 									writingMode: 'vertical-rl',
 									fontWeight: 'bold',
-									color: Object.values(typesData).find((t) => t.code === type)?.color || '#999',
+									color: Object.values(typesData).find((t) => t.code === type)?.color[typeColorMode] || '#999',
 								}}
 							>
 								{Object.values(typesData).find((t) => t.code === type)?.name || type}

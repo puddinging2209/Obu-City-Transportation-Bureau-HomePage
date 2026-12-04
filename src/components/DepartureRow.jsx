@@ -7,7 +7,7 @@ import { useAtomValue } from 'jotai';
 import OverflowMarquee from './OverflowMarquee.jsx';
 import TrainStopsDialog from './TrainStopsDialog.jsx';
 
-import { settingsAtom } from '../utils/Atom.js';
+import { settingsAtom } from '../atom/atom.js';
 import { label } from '../utils/Station.js';
 import { toTimeString } from '../utils/Time.js';
 
@@ -17,7 +17,9 @@ function DepartureRow({ dep, needId = false, station }) {
 	const theme = useTheme();
 
 	const [isShowDialog, setIsShowDialog] = React.useState(false);
-	const showSeconds = useAtomValue(settingsAtom).showSeconds;
+	const showSeconds = useAtomValue(settingsAtom).general.showSeconds;
+	const typeColorMode =
+		theme.palette.mode === 'dark' && useAtomValue(settingsAtom).general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
 	const timeWidth = 42 * (!showSeconds ? 1 : 1.6);
 
 	return (
@@ -40,8 +42,8 @@ function DepartureRow({ dep, needId = false, station }) {
 							label={dep.typeName}
 							size='small'
 							sx={{
-								background: types[dep.typeName].color,
-								color: '#fff',
+								background: types[dep.typeName].color[typeColorMode],
+								color: typeColorMode === 'light' ? '#FFF' : '#000',
 								fontSize: '0.75em',
 								minWidth: '8.5em',
 								px: 0.8,

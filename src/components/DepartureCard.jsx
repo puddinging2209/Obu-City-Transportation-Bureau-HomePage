@@ -4,7 +4,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { Box, Button, Card, CardContent, CircularProgress, IconButton, MenuItem, Select, Stack, Typography } from '@mui/material';
 import { useAtom, useSetAtom } from 'jotai';
 
-import { addMyStationAtom, myStationsAtom } from '../utils/Atom.js';
+import { addMyStationAtom, myStationsAtom } from '../atom/atom.js';
 
 import DepartureListDialog from './DepartureListDialog.jsx';
 import DepartureRow from './DepartureRow.jsx';
@@ -14,7 +14,7 @@ import OverflowMarquee from './OverflowMarquee.jsx';
 import lines from '../data/lines.json';
 
 import getDirections from '../utils/getDirections.js';
-import { searchDeparture } from '../utils/readOud.js';
+import { getDeparture } from '../utils/readOud.js';
 import { label } from '../utils/Station.js';
 import { nowsecond } from '../utils/Time.js';
 
@@ -31,7 +31,7 @@ function DepartureCard({ station, addButton = false, removeButton = false }) {
 
 	React.useEffect(() => {
 		setLoading(true);
-		searchDeparture(station, directionOptions[direction]).then((deps) => {
+		getDeparture(station, directionOptions[direction]).then((deps) => {
 			setDepartures(deps);
 			setLoading(false);
 		});
@@ -66,6 +66,7 @@ function DepartureCard({ station, addButton = false, removeButton = false }) {
 							minHeight: 240,
 							position: 'relative',
 							flexShrink: 0,
+							borderRadius: 0.5,
 						}}
 					>
 						<CardContent>

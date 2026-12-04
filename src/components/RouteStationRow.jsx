@@ -1,10 +1,13 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useAtomValue } from 'jotai';
 import { useNavigate } from 'react-router-dom';
 
+import { settingsAtom } from '../atom/atom.js';
 import getDirections from '../utils/getDirections.js';
 import getOperationalStationsMap from '../utils/operationalRoutesCache.js';
 
+import linesData from '../data/lines.json';
 import stationData from '../data/stations.json';
 import types from '../data/types.json';
 
@@ -12,8 +15,14 @@ function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId })
 	const navigate = useNavigate();
 	const theme = useTheme();
 
+	const settings = useAtomValue(settingsAtom);
+	const typeColorMode = theme.palette.mode === 'dark' && settings.general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
+
+	const i = index % stations.length;
 	const station = stations[i];
-	const isEven = i % 2 === 0;
+	const isEven = index % 2 === 0;
+
+	const isLoop = line.isLoop;
 
 	const linkTo = (sta, line) => {
 		const dId = getDirections(sta).findIndex((d) => d.route === line);
@@ -68,9 +77,9 @@ function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId })
 			>
 				{lines.map((line, j) => {
 					const type = Object.values(types).find((t) => t.code === line);
-					const preStopType = stations[i - 1]?.types?.[line] ?? null;
+					const preStopType = stations[index - 1]?.types?.[line] ?? null;
 					const stopType = station.types?.[line];
-					const nextStopType = stations[i + 1]?.types?.[line] ?? null;
+					const nextStopType = stations[isLoop && index === stations.length - 1 ? 0 : index + 1]?.types?.[line] ?? null;
 					return (
 						<>
 							{stopType !== null && preStopType !== null && (
@@ -82,7 +91,7 @@ function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId })
 										bottom: '50%',
 										width: 4,
 										height: 32,
-										bgcolor: type?.color || '#999',
+										bgcolor: type?.color[typeColorMode] || '#999',
 										zIndex: 3,
 									}}
 								/>
@@ -104,8 +113,8 @@ function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId })
 												theme.palette.mode === 'light' ?
 													'#fff'
 												:	'#333'
-											:	type?.color || '#999',
-										border: `3px solid ${type?.color || '#999'}`,
+											:	type?.color[typeColorMode] || '#999',
+										border: `3px solid ${type?.color[typeColorMode] || '#999'}`,
 										zIndex: 4,
 									}}
 								/>
@@ -120,7 +129,7 @@ function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId })
 										top: '50%',
 										width: 4,
 										height: 32,
-										bgcolor: type?.color || '#999',
+										bgcolor: type?.color[typeColorMode] || '#999',
 										zIndex: 3,
 									}}
 								/>
@@ -129,15 +138,15 @@ function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId })
 					);
 				})}
 			</Box>
-			<Stack sx={{ ml: 1 }}>
-				<Stack sx={{ flex: 1, minWidth: 0 }}>
+			<Stack direction='row' justifyContent='space-between' sx={{ flex: 1, minWidth: 0, width: '100%' }} maxWidth>
+				<Stack direction='column' sx={{ flex: 1, minWidth: 0, width: '100%' }}>
 					<Box
 						onClick={() => linkTo(station.id, line.name)}
 						sx={{
 							cursor: 'pointer',
 							display: 'flex',
 							alignItems: 'center',
-							minWidth: 0,
+							width: 'fit-content',
 						}}
 					>
 						<Typography
@@ -152,47 +161,57 @@ function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId })
 							{stationData[station.id].name}
 						</Typography>
 					</Box>
-				</Stack>
-				{stationData[station.id].routes.filter((route) => route !== line.name).length > 0 && (
-					<Stack direction='row' sx={{ mt: 0, alignItems: 'center' }}>
-						<Typography
-							variant='body2'
-							sx={{
-								color: 'text.secondary',
-								height: '100%',
-								display: 'flex',
-								alignItems: 'center',
-								whiteSpace: 'nowrap',
-								overflow: 'hidden',
-								textOverflow: 'ellipsis',
-							}}
-						>
-							乗換：
-						</Typography>
-						<Stack direction='row'>
-							{stationData[station.id].routes
-								.filter((route) => route !== line.name)
-								.map((route) => (
-									<Box key={route} size='small' sx={{ ml: 1, cursor: 'pointer' }} onClick={() => onClick(route)}>
-										<Typography
-											variant='body2'
-											sx={{
-												color: 'text.secondary',
-												height: '100%',
-												display: 'flex',
-												alignItems: 'center',
-												whiteSpace: 'nowrap',
-												overflow: 'hidden',
-												textOverflow: 'ellipsis',
-											}}
-										>
-											{route}
-										</Typography>
-									</Box>
-								))}
+					{stationData[station.id].routes.filter((route) => route !== line.id).length > 0 && (
+						<Stack direction='row' sx={{ mt: 0, alignItems: 'center' }}>
+							<Typography
+								variant='body2'
+								sx={{
+									color: 'text.secondary',
+									height: '100%',
+									display: 'flex',
+									alignItems: 'center',
+									whiteSpace: 'nowrap',
+									overflow: 'hidden',
+									textOverflow: 'ellipsis',
+								}}
+							>
+								乗換：
+							</Typography>
+							<Stack direction='row'>
+								{stationData[station.id].routes
+									.filter((route) => route !== line.id)
+									.map((route) => (
+										<Box key={route} size='small' sx={{ ml: 1, cursor: 'pointer' }} onClick={() => onClick(route)}>
+											<Typography
+												variant='body2'
+												sx={{
+													color: 'text.secondary',
+													height: '100%',
+													display: 'flex',
+													alignItems: 'center',
+													whiteSpace: 'nowrap',
+													overflow: 'hidden',
+													textOverflow: 'ellipsis',
+												}}
+											>
+												{linesData[route].name}
+											</Typography>
+										</Box>
+									))}
+							</Stack>
 						</Stack>
-					</Stack>
-				)}
+					)}
+				</Stack>
+				<Stack
+					sx={{
+						color: 'text.secondary',
+						height: '100%',
+						display: { xs: 'none', md: 'block' },
+						my: 'auto',
+					}}
+				>
+					<Typography variant='body2'>{stationData[station.id].kana}</Typography>
+				</Stack>
 			</Stack>
 		</Box>
 	);
