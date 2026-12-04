@@ -11,7 +11,7 @@ import RouteStationRow from './RouteStationRow';
 import operationalRoutes from '../data/operationalRoutes.json';
 import typesData from '../data/types.json';
 
-function EachRouteMap({ line, onClick, route }) {
+function EachRouteMap({ line, onClick, route, stations }) {
 	const theme = useTheme();
 	const settings = useAtomValue(settingsAtom);
 
@@ -20,6 +20,11 @@ function EachRouteMap({ line, onClick, route }) {
 	const typeColorMode = theme.palette.mode === 'dark' && settings.general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
 
 	React.useEffect(() => {
+		if (!line || !route || !stations?.length) {
+			setTypes([]);
+			return;
+		}
+
 		if (operationalRoutes[route.id]?.types) {
 			setTypes(
 				Object.entries(operationalRoutes[route.id].types)
@@ -45,12 +50,11 @@ function EachRouteMap({ line, onClick, route }) {
 		const filteredTypes = route?.types?.length ? orderedTypes.filter((code) => route.types.includes(code)) : orderedTypes;
 
 		setTypes(filteredTypes);
-	}, [route, line]);
+	}, [route, line, stations]);
 
-	if (!line) {
-		return <Typography sx={{ mt: 2 }}>路線を選択してください。</Typography>;
+	if (!line || !route || !stations?.length) {
+		return null;
 	}
-	const { isLoop, stations } = line;
 
 	return (
 		<Stack
@@ -109,7 +113,7 @@ function EachRouteMap({ line, onClick, route }) {
 						<RouteStationRow
 							key={`${station.name}${index}`}
 							line={line}
-							i={index}
+							index={index}
 							stations={stations}
 							lines={types}
 							onClick={onClick}

@@ -5,13 +5,13 @@ import { useNavigate } from 'react-router-dom';
 
 import { settingsAtom } from '../atom/atom.js';
 import getDirections from '../utils/getDirections.js';
-import getOperationalStationsMap from '../utils/operationalRoutesCache.js';
+import { getOperationalStationsMap } from '../utils/operationalRoutesCache.js';
 
 import linesData from '../data/lines.json';
 import stationData from '../data/stations.json';
 import types from '../data/types.json';
 
-function RouteStationRow({ i, line, stations, lines, onClick, selectedRouteId }) {
+function RouteStationRow({ index, line, stations, lines, onClick, selectedRouteId }) {
 	const navigate = useNavigate();
 	const theme = useTheme();
 

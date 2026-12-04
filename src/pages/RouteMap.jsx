@@ -62,7 +62,11 @@ function RouteMap() {
 	};
 
 	const selectedRoute = routeById[resolveRouteId(selectedLine)];
-	const line = selectedRoute?.segments?.[0] ? lines[selectedRoute.segments[0].line] : null;
+	const firstLineName = selectedRoute?.segments?.[0]?.line;
+	const line =
+		(firstLineName && lines[firstLineName]) ||
+		Object.values(lines).find((candidate) => candidate.name === firstLineName) ||
+		null;
 
 	const stations = React.useMemo(() => buildRouteStations(selectedRoute), [line, selectedRoute]);
 
