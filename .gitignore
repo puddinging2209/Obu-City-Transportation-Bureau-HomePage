@@ -1,4 +1,9 @@
 docs/
 dist/
 node_modules/
-tools/temp/
+temp/
+__pycache__/
+*.kml
+trains.json
+.venv/
+tools/
