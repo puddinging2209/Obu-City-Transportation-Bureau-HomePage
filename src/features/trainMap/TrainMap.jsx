@@ -2,7 +2,8 @@ import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import CloseIcon from '@mui/icons-material/Close';
 import LayersIcon from '@mui/icons-material/Layers';
 import MenuIcon from '@mui/icons-material/Menu';
-import { Box, CircularProgress, Fab, Stack, Zoom } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
+import { Autocomplete, Box, CircularProgress, Fab, InputAdornment, Stack, TextField, Typography, Zoom } from '@mui/material';
 import { useAtomValue, useSetAtom, useStore } from 'jotai';
 import { AttributionControl, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
@@ -36,6 +37,11 @@ function getStoppedTrains(trains, stoppingSta, stoppedTrainIndicesByStation, pre
 	return stoppedTrains.map((train) => ({ ...train, position: [...train.coordinate].reverse() }));
 }
 
+function normalizeTrainPosition(position) {
+	const [first, second] = position;
+	return Math.abs(first) <= 90 && Math.abs(second) > 90 ? [second, first] : [...position];
+}
+
 function TrainMapContent({ mapTheme }) {
 	const date = new Date();
 	const store = useStore();
@@ -58,6 +64,13 @@ function TrainMapContent({ mapTheme }) {
 	// ★ 追従ポップアップ用のState
 	const [activeTrain, setActiveTrain] = React.useState(null); // { id, position: [lng, lat], type, rawTrainData }
 	const [isTracking, setIsTracking] = React.useState(false);
+	const [searchTrains, setSearchTrains] = React.useState([]);
+	const [trainSearchInput, setTrainSearchInput] = React.useState('');
+	const [showTrainSearch, setShowTrainSearch] = React.useState(false);
+	const currentTrainsRef = React.useRef({ trains: [], sec: 0 });
+	const searchTrainOptionsRef = React.useRef([]);
+	const showTrainSearchRef = React.useRef(showTrainSearch);
+	showTrainSearchRef.current = showTrainSearch;
 	const isTrackingRef = React.useRef(isTracking);
 	isTrackingRef.current = isTracking;
 	const isPointerDownRef = React.useRef(false);
@@ -104,6 +117,11 @@ function TrainMapContent({ mapTheme }) {
 							setActiveTrain(trainInfo);
 						},
 						onUpdateActiveTrain: ({ points, trains, stoppedTrainIndicesByStation, sec }) => {
+							currentTrainsRef.current.trains = trains;
+							currentTrainsRef.current.sec = sec;
+							if (showTrainSearchRef.current) {
+								refreshSearchTrainOptions();
+							}
 							if (!activeTrainIdRef.current) return;
 
 							const currentTrain = points.find((p) => p.id === activeTrainIdRef.current);
@@ -203,7 +221,58 @@ function TrainMapContent({ mapTheme }) {
 
 	function jumpToPos(pos) {
 		if (!pos) return;
-		mapRef.current?.getMap().jumpTo({ center: pos, essential: true });
+		mapRef.current?.getMap().jumpTo({ center: normalizeTrainPosition(pos), essential: true });
+	}
+
+	function getSearchTrainOptions() {
+		return currentTrainsRef.current.trains
+			.filter((train) => train.coordinate)
+			.map(({ number, type }) => ({ number, type }));
+	}
+
+	function refreshSearchTrainOptions() {
+		const trains = currentTrainsRef.current.trains;
+		const previous = searchTrainOptionsRef.current;
+		let index = 0;
+		let hasChanged = false;
+		for (const train of trains) {
+			if (!train.coordinate) continue;
+			if (previous[index]?.number !== train.number || previous[index]?.type !== train.type) {
+				hasChanged = true;
+				break;
+			}
+			index++;
+		}
+		if (!hasChanged && index === previous.length) {
+			return;
+		}
+
+		const options = getSearchTrainOptions();
+		searchTrainOptionsRef.current = options;
+		setSearchTrains(options);
+	}
+
+	function selectSearchTrain(option) {
+		if (!option) return;
+		const { trains, sec } = currentTrainsRef.current;
+		const train = trains.find((candidate) => String(candidate.number) === String(option.number));
+		if (!train) return;
+		const position = normalizeTrainPosition(train.coordinate);
+		const stoppedTrains =
+			train.stoppingSta ?
+				trains
+					.filter((stoppedTrain) => stoppedTrain.stoppingSta === train.stoppingSta)
+					.map((stoppedTrain) => ({ ...stoppedTrain, position: [...stoppedTrain.coordinate].reverse() }))
+			:	[];
+		setActiveTrain({
+			id: train.number,
+			sec,
+			position,
+			rawTrainData: train,
+			stoppedTrains,
+		});
+		jumpToPos(position);
+		setIsTracking(true);
 	}
 
 	function startPointerInteraction(event) {
@@ -282,6 +351,54 @@ function TrainMapContent({ mapTheme }) {
 					></TrainPopup>
 				)}
 			</Map>
+			{showTrainSearch && (
+				<Autocomplete
+					options={searchTrains}
+					value={null}
+					inputValue={trainSearchInput}
+					onInputChange={(_event, value) => setTrainSearchInput(value)}
+					onChange={(_event, train) => selectSearchTrain(train)}
+					getOptionLabel={(train) => String(train.number)}
+					filterOptions={(options, { inputValue }) => {
+						const query = inputValue.trim().toLowerCase();
+						return query ? options.filter((train) => String(train.number).toLowerCase().includes(query)) : [];
+					}}
+					noOptionsText={trainSearchInput.trim() ? '該当する列車がありません' : '列車番号を入力してください'}
+					renderOption={(props, train) => (
+						<Box component='li' {...props} key={train.number}>
+							<Typography>{train.number}</Typography>
+							<Typography variant='caption' color='text.secondary'>
+								{train.type}
+							</Typography>
+						</Box>
+					)}
+					renderInput={(params) => (
+						<TextField
+							{...params}
+							placeholder='列車番号を検索'
+							inputProps={{ ...params.inputProps, 'aria-label': '列車番号を検索' }}
+							InputProps={{
+								...params.InputProps,
+								startAdornment: (
+									<>
+										<InputAdornment position='start'>
+											<SearchIcon fontSize='small' />
+										</InputAdornment>
+										{params.InputProps.startAdornment}
+									</>
+								),
+							}}
+						/>
+					)}
+					sx={{
+						position: 'absolute',
+						top: 40,
+						right: 48,
+						width: { xs: 'calc(100% - 56px)', sm: 320 },
+						zIndex: 1,
+					}}
+				/>
+			)}
 			<Stack
 				sx={{
 					position: 'absolute',
@@ -290,6 +407,22 @@ function TrainMapContent({ mapTheme }) {
 				}}
 				spacing={2}
 			>
+				<Zoom in={isFabsOpen} unmountOnExit style={{ transitionDelay: isFabsOpen ? '200ms' : '0ms' }}>
+					<Fab
+						onClick={() => {
+							if (showTrainSearch) {
+								setShowTrainSearch(false);
+								setTrainSearchInput('');
+							} else {
+								refreshSearchTrainOptions();
+								setShowTrainSearch(true);
+							}
+						}}
+					>
+						<SearchIcon />
+					</Fab>
+				</Zoom>
+
 				<Zoom in={isFabsOpen} unmountOnExit style={{ transitionDelay: isFabsOpen ? '100ms' : '0ms' }}>
 					<Fab
 						onClick={() => {
