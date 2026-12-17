@@ -3791,12 +3791,12 @@
 			}
 		]
 	},
-	"km": {
+	"kk": {
 		"name": "健康の森線",
 		"show": "健康の森線",
-		"code": "KM",
-		"json": "KM",
-		"id": "km",
+		"code": "KK",
+		"json": "KK",
+		"id": "kk",
 		"color": "#FFEA00",
 		"type": "subway",
 		"isLoop": false,
