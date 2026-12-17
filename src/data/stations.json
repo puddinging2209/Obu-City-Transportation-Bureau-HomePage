@@ -3337,14 +3337,14 @@
 	},
 	"unk": {
 		"code": [
-			"KM01",
+			"KK01",
 			"OG18"
 		],
 		"name": "鰻池",
 		"kana": "うなぎいけ",
 		"roma": "Unagiike",
 		"routes": [
-			"km",
+			"kk",
 			"og"
 		],
 		"lat": 34.9745576,
@@ -3354,13 +3354,13 @@
 	},
 	"okd": {
 		"code": [
-			"KM02"
+			"KK02"
 		],
 		"name": "岡田川",
 		"kana": "おかだがわ",
 		"roma": "Okadagawa",
 		"routes": [
-			"km"
+			"kk"
 		],
 		"lat": 34.9850957,
 		"lng": 136.9423595,
@@ -3369,13 +3369,13 @@
 	},
 	"kkn": {
 		"code": [
-			"KM03"
+			"KK03"
 		],
 		"name": "健康の森西口",
 		"kana": "けんこうのもりにしぐち",
 		"roma": "Kenkōnomori-nishiguchi",
 		"routes": [
-			"km"
+			"kk"
 		],
 		"lat": 34.9962115,
 		"lng": 136.9438425,
@@ -3384,14 +3384,14 @@
 	},
 	"hnt": {
 		"code": [
-			"KM04",
+			"KK04",
 			"KT07"
 		],
 		"name": "半月町",
 		"kana": "はんつきちょう",
 		"roma": "Hantsuki-chō",
 		"routes": [
-			"km",
+			"kk",
 			"kt",
 			"ktr"
 		],
@@ -3402,14 +3402,14 @@
 	},
 	"udo": {
 		"code": [
-			"KM05",
+			"KK05",
 			"ON08"
 		],
 		"name": "ウド",
 		"kana": "うど",
 		"roma": "Udo",
 		"routes": [
-			"km",
+			"kk",
 			"on"
 		],
 		"lat": 35.0101527,
@@ -3419,13 +3419,13 @@
 	},
 	"und": {
 		"code": [
-			"KM06"
+			"KK06"
 		],
 		"name": "上野台",
 		"kana": "うえのだい",
 		"roma": "Uenodai",
 		"routes": [
-			"km"
+			"kk"
 		],
 		"lat": 35.0115895,
 		"lng": 136.9346827,
@@ -3434,13 +3434,13 @@
 	},
 	"sin": {
 		"code": [
-			"KM07"
+			"KK07"
 		],
 		"name": "新石根",
 		"kana": "しんいしね",
 		"roma": "Shin'ishine",
 		"routes": [
-			"km"
+			"kk"
 		],
 		"lat": 35.0161939,
 		"lng": 136.9189024,
@@ -3449,14 +3449,14 @@
 	},
 	"fkc": {
 		"code": [
-			"KM08",
+			"KK08",
 			"NW08"
 		],
 		"name": "富木島中央",
 		"kana": "ふきしまちゅうおう",
 		"roma": "Fukishima-chūō",
 		"routes": [
-			"km",
+			"kk",
 			"nw"
 		],
 		"lat": 35.0196955,
@@ -3466,13 +3466,13 @@
 	},
 	"trt": {
 		"code": [
-			"KM09"
+			"KK09"
 		],
 		"name": "寺下",
 		"kana": "てらした",
 		"roma": "Terashita",
 		"routes": [
-			"km"
+			"kk"
 		],
 		"lat": 35.0211575,
 		"lng": 136.8999083,
@@ -3481,13 +3481,13 @@
 	},
 	"kmh": {
 		"code": [
-			"KM10"
+			"KK10"
 		],
 		"name": "上浜田",
 		"kana": "かみはまだ",
 		"roma": "Kamihamada",
 		"routes": [
-			"km"
+			"kk"
 		],
 		"lat": 35.0247304,
 		"lng": 136.8936175,

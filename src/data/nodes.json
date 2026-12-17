@@ -1064,54 +1064,54 @@
 		"json": "MY",
 		"id": "mgk"
 	},
-	"KM01": {
-		"line": "km",
-		"json": "KM",
+	"KK01": {
+		"line": "kk",
+		"json": "KK",
 		"id": "unk"
 	},
-	"KM02": {
-		"line": "km",
-		"json": "KM",
+	"KK02": {
+		"line": "kk",
+		"json": "KK",
 		"id": "okd"
 	},
-	"KM03": {
-		"line": "km",
-		"json": "KM",
+	"KK03": {
+		"line": "kk",
+		"json": "KK",
 		"id": "kkn"
 	},
-	"KM04": {
-		"line": "km",
-		"json": "KM",
+	"KK04": {
+		"line": "kk",
+		"json": "KK",
 		"id": "hnt"
 	},
-	"KM05": {
-		"line": "km",
-		"json": "KM",
+	"KK05": {
+		"line": "kk",
+		"json": "KK",
 		"id": "udo"
 	},
-	"KM06": {
-		"line": "km",
-		"json": "KM",
+	"KK06": {
+		"line": "kk",
+		"json": "KK",
 		"id": "und"
 	},
-	"KM07": {
-		"line": "km",
-		"json": "KM",
+	"KK07": {
+		"line": "kk",
+		"json": "KK",
 		"id": "sin"
 	},
-	"KM08": {
-		"line": "km",
-		"json": "KM",
+	"KK08": {
+		"line": "kk",
+		"json": "KK",
 		"id": "fkc"
 	},
-	"KM09": {
-		"line": "km",
-		"json": "KM",
+	"KK09": {
+		"line": "kk",
+		"json": "KK",
 		"id": "trt"
 	},
-	"KM10": {
-		"line": "km",
-		"json": "KM",
+	"KK10": {
+		"line": "kk",
+		"json": "KK",
 		"id": "kmh"
 	},
 	"TR01": {
