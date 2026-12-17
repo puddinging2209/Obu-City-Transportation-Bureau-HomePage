@@ -543,8 +543,8 @@
 					"sem-exp": null,
 					"sub-exp": true,
 					"exp": true,
-					"rap-exp": false,
-					"com-exp": false,
+					"rap-exp": true,
+					"com-exp": true,
 					"lim-exp": null,
 					"lin": null
 				}
@@ -557,8 +557,8 @@
 					"rap": null,
 					"com-sem-exp": null,
 					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
+					"sub-exp": false,
+					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
 					"lim-exp": null,
@@ -650,11 +650,11 @@
 				"types": {
 					"all": null,
 					"loc": true,
-					"rap": true,
+					"rap": false,
 					"com-sem-exp": null,
 					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
+					"sub-exp": false,
+					"exp": "some",
 					"rap-exp": false,
 					"com-exp": false,
 					"lim-exp": false,
@@ -666,11 +666,11 @@
 				"types": {
 					"all": null,
 					"loc": true,
-					"rap": true,
+					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
+					"sem-exp": true,
+					"sub-exp": false,
+					"exp": "some",
 					"rap-exp": false,
 					"com-exp": false,
 					"lim-exp": false,
@@ -684,8 +684,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -698,11 +698,11 @@
 				"types": {
 					"all": null,
 					"loc": true,
-					"rap": true,
+					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
+					"sem-exp": true,
+					"sub-exp": false,
+					"exp": "some",
 					"rap-exp": false,
 					"com-exp": false,
 					"lim-exp": false,
@@ -716,8 +716,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -732,8 +732,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -748,7 +748,7 @@
 					"loc": true,
 					"rap": true,
 					"com-sem-exp": null,
-					"sem-exp": null,
+					"sem-exp": true,
 					"sub-exp": true,
 					"exp": true,
 					"rap-exp": true,
@@ -764,8 +764,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -780,8 +780,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -796,8 +796,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -812,10 +812,10 @@
 					"loc": true,
 					"rap": true,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
-					"rap-exp": false,
+					"sem-exp": true,
+					"sub-exp": "some",
+					"exp": "some",
+					"rap-exp": "some",
 					"com-exp": false,
 					"lim-exp": false,
 					"lin": false
@@ -828,8 +828,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -844,8 +844,8 @@
 					"loc": true,
 					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
 					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
@@ -858,11 +858,11 @@
 				"types": {
 					"all": null,
 					"loc": true,
-					"rap": true,
+					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
 					"lim-exp": false,
@@ -874,11 +874,11 @@
 				"types": {
 					"all": null,
 					"loc": true,
-					"rap": true,
+					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
 					"lim-exp": false,
@@ -892,7 +892,7 @@
 					"loc": true,
 					"rap": true,
 					"com-sem-exp": null,
-					"sem-exp": null,
+					"sem-exp": true,
 					"sub-exp": true,
 					"exp": true,
 					"rap-exp": true,
@@ -906,11 +906,11 @@
 				"types": {
 					"all": null,
 					"loc": true,
-					"rap": true,
+					"rap": false,
 					"com-sem-exp": null,
-					"sem-exp": null,
-					"sub-exp": true,
-					"exp": true,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
 					"rap-exp": false,
 					"com-exp": false,
 					"lim-exp": false,
@@ -924,13 +924,13 @@
 					"loc": true,
 					"rap": true,
 					"com-sem-exp": null,
-					"sem-exp": null,
+					"sem-exp": true,
 					"sub-exp": true,
 					"exp": true,
 					"rap-exp": true,
-					"com-exp": false,
-					"lim-exp": false,
-					"lin": false
+					"com-exp": true,
+					"lim-exp": true,
+					"lin": true
 				}
 			},
 			{
@@ -940,11 +940,59 @@
 					"loc": true,
 					"rap": true,
 					"com-sem-exp": null,
-					"sem-exp": null,
+					"sem-exp": true,
 					"sub-exp": true,
 					"exp": true,
 					"rap-exp": true,
 					"com-exp": true,
+					"lim-exp": true,
+					"lin": true
+				}
+			},
+			{
+				"id": "hsy",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": true,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": true,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": false,
+					"lin": false
+				}
+			},
+			{
+				"id": "kcm",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": true,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": true,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": false,
+					"lin": false
+				}
+			},
+			{
+				"id": "ngj",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": true,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": true,
+					"rap-exp": null,
+					"com-exp": null,
 					"lim-exp": true,
 					"lin": true
 				}
@@ -9687,6 +9735,522 @@
 			},
 			{
 				"id": "hko",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": null,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			}
+		]
+	},
+	"km": {
+		"name": "小牧線",
+		"show": "小牧線",
+		"code": "KM",
+		"json": "KM",
+		"id": "km",
+		"color": "#FF9000",
+		"type": "subway",
+		"isLoop": false,
+		"stations": [
+			{
+				"id": "ske",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": true,
+					"exp": true,
+					"rap-exp": true,
+					"com-exp": true,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "hsy",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "hot",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "shz",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "kkw",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": true,
+					"exp": true,
+					"rap-exp": true,
+					"com-exp": true,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "sgk",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "hgn",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "nkg",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": "some",
+					"exp": "some",
+					"rap-exp": "some",
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "sng",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "naj",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": "some",
+					"exp": "some",
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "kus",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "ksj",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": false,
+					"sub-exp": false,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "tyb",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": true,
+					"exp": true,
+					"rap-exp": true,
+					"com-exp": true,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "ykd",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "asy",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": true,
+					"rap-exp": true,
+					"com-exp": true,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "aeg",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "tnk",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "sob",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "kst",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": true,
+					"rap-exp": true,
+					"com-exp": true,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "jbs",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": false,
+					"rap-exp": false,
+					"com-exp": false,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "kks",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": null,
+					"sub-exp": true,
+					"exp": true,
+					"rap-exp": true,
+					"com-exp": true,
+					"lim-exp": null,
+					"lin": null
+				}
+			}
+		]
+	},
+	"na": {
+		"name": "名古屋空港線",
+		"show": "名古屋空港線",
+		"code": "NA",
+		"json": "NA",
+		"id": "na",
+		"color": "#FF9000",
+		"type": "subway",
+		"isLoop": false,
+		"stations": [
+			{
+				"id": "tyb",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": true,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "isy",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": true,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "akm",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": true,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "nka",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": true,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			}
+		]
+	},
+	"ko": {
+		"name": "港東線",
+		"show": "港東線",
+		"code": "KO",
+		"json": "KO",
+		"id": "ko",
+		"color": "#FF9000",
+		"type": "subway",
+		"isLoop": false,
+		"stations": [
+			{
+				"id": "sks",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": null,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "ktg",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": null,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "ooe",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": true,
+					"sub-exp": null,
+					"exp": null,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "hgk",
+				"types": {
+					"all": null,
+					"loc": true,
+					"rap": null,
+					"com-sem-exp": null,
+					"sem-exp": "some",
+					"sub-exp": null,
+					"exp": null,
+					"rap-exp": null,
+					"com-exp": null,
+					"lim-exp": null,
+					"lin": null
+				}
+			},
+			{
+				"id": "nko",
 				"types": {
 					"all": null,
 					"loc": true,

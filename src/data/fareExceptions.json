@@ -39,6 +39,14 @@
 			],
 			"fromSta": "kbn",
 			"toSta": "myn"
+		},
+		{
+			"lines": [
+				"OD",
+				"KM"
+			],
+			"fromSta": "hsy",
+			"toSta": "ske"
 		}
 	]
 }

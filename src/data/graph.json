@@ -5548,5 +5548,295 @@
 		"from": "hko",
 		"to": "mtd",
 		"distance": 0.55
+	},
+	{
+		"from": "ske",
+		"to": "hsy",
+		"distance": 0.82
+	},
+	{
+		"from": "hsy",
+		"to": "ske",
+		"distance": 0.82
+	},
+	{
+		"from": "kcm",
+		"to": "hsy",
+		"distance": 0.53
+	},
+	{
+		"from": "hsy",
+		"to": "kcm",
+		"distance": 0.53
+	},
+	{
+		"from": "kcm",
+		"to": "ngj",
+		"distance": 0.67
+	},
+	{
+		"from": "ngj",
+		"to": "kcm",
+		"distance": 0.67
+	},
+	{
+		"from": "hot",
+		"to": "hsy",
+		"distance": 0.60
+	},
+	{
+		"from": "hsy",
+		"to": "hot",
+		"distance": 0.60
+	},
+	{
+		"from": "hot",
+		"to": "shz",
+		"distance": 1.01
+	},
+	{
+		"from": "shz",
+		"to": "hot",
+		"distance": 1.01
+	},
+	{
+		"from": "kkw",
+		"to": "shz",
+		"distance": 0.68
+	},
+	{
+		"from": "shz",
+		"to": "kkw",
+		"distance": 0.68
+	},
+	{
+		"from": "kkw",
+		"to": "sgk",
+		"distance": 0.72
+	},
+	{
+		"from": "sgk",
+		"to": "kkw",
+		"distance": 0.72
+	},
+	{
+		"from": "hgn",
+		"to": "sgk",
+		"distance": 0.47
+	},
+	{
+		"from": "sgk",
+		"to": "hgn",
+		"distance": 0.47
+	},
+	{
+		"from": "hgn",
+		"to": "nkg",
+		"distance": 0.43
+	},
+	{
+		"from": "nkg",
+		"to": "hgn",
+		"distance": 0.43
+	},
+	{
+		"from": "sng",
+		"to": "nkg",
+		"distance": 0.63
+	},
+	{
+		"from": "nkg",
+		"to": "sng",
+		"distance": 0.63
+	},
+	{
+		"from": "sng",
+		"to": "naj",
+		"distance": 0.71
+	},
+	{
+		"from": "naj",
+		"to": "sng",
+		"distance": 0.71
+	},
+	{
+		"from": "kus",
+		"to": "naj",
+		"distance": 0.60
+	},
+	{
+		"from": "naj",
+		"to": "kus",
+		"distance": 0.60
+	},
+	{
+		"from": "kus",
+		"to": "ksj",
+		"distance": 0.65
+	},
+	{
+		"from": "ksj",
+		"to": "kus",
+		"distance": 0.65
+	},
+	{
+		"from": "tyb",
+		"to": "ksj",
+		"distance": 0.72
+	},
+	{
+		"from": "ksj",
+		"to": "tyb",
+		"distance": 0.72
+	},
+	{
+		"from": "tyb",
+		"to": "ykd",
+		"distance": 0.69
+	},
+	{
+		"from": "ykd",
+		"to": "tyb",
+		"distance": 0.69
+	},
+	{
+		"from": "asy",
+		"to": "ykd",
+		"distance": 0.86
+	},
+	{
+		"from": "ykd",
+		"to": "asy",
+		"distance": 0.86
+	},
+	{
+		"from": "asy",
+		"to": "aeg",
+		"distance": 0.54
+	},
+	{
+		"from": "aeg",
+		"to": "asy",
+		"distance": 0.54
+	},
+	{
+		"from": "tnk",
+		"to": "aeg",
+		"distance": 0.73
+	},
+	{
+		"from": "aeg",
+		"to": "tnk",
+		"distance": 0.73
+	},
+	{
+		"from": "tnk",
+		"to": "sob",
+		"distance": 0.89
+	},
+	{
+		"from": "sob",
+		"to": "tnk",
+		"distance": 0.89
+	},
+	{
+		"from": "kst",
+		"to": "sob",
+		"distance": 0.55
+	},
+	{
+		"from": "sob",
+		"to": "kst",
+		"distance": 0.55
+	},
+	{
+		"from": "kst",
+		"to": "jbs",
+		"distance": 0.61
+	},
+	{
+		"from": "jbs",
+		"to": "kst",
+		"distance": 0.61
+	},
+	{
+		"from": "kks",
+		"to": "jbs",
+		"distance": 0.63
+	},
+	{
+		"from": "jbs",
+		"to": "kks",
+		"distance": 0.63
+	},
+	{
+		"from": "tyb",
+		"to": "isy",
+		"distance": 1.01
+	},
+	{
+		"from": "isy",
+		"to": "tyb",
+		"distance": 1.01
+	},
+	{
+		"from": "akm",
+		"to": "isy",
+		"distance": 0.63
+	},
+	{
+		"from": "isy",
+		"to": "akm",
+		"distance": 0.63
+	},
+	{
+		"from": "akm",
+		"to": "nka",
+		"distance": 0.76
+	},
+	{
+		"from": "nka",
+		"to": "akm",
+		"distance": 0.76
+	},
+	{
+		"from": "sks",
+		"to": "ktg",
+		"distance": 1.03
+	},
+	{
+		"from": "ktg",
+		"to": "sks",
+		"distance": 1.03
+	},
+	{
+		"from": "ooe",
+		"to": "ktg",
+		"distance": 0.71
+	},
+	{
+		"from": "ktg",
+		"to": "ooe",
+		"distance": 0.71
+	},
+	{
+		"from": "ooe",
+		"to": "hgk",
+		"distance": 1.42
+	},
+	{
+		"from": "hgk",
+		"to": "ooe",
+		"distance": 1.42
+	},
+	{
+		"from": "nko",
+		"to": "hgk",
+		"distance": 1.62
+	},
+	{
+		"from": "hgk",
+		"to": "nko",
+		"distance": 1.62
 	}
 ]

@@ -3018,5 +3018,170 @@
 		"line": "ozh",
 		"json": "OZh",
 		"id": "hko"
+	},
+	"OD32": {
+		"line": "od",
+		"json": "OD",
+		"id": "hsy"
+	},
+	"OD33": {
+		"line": "od",
+		"json": "OD",
+		"id": "kcm"
+	},
+	"OD34": {
+		"line": "od",
+		"json": "OD",
+		"id": "ngj"
+	},
+	"KM31": {
+		"line": "km",
+		"json": "KM",
+		"id": "ske"
+	},
+	"KM32": {
+		"line": "km",
+		"json": "KM",
+		"id": "hsy"
+	},
+	"KM33": {
+		"line": "km",
+		"json": "KM",
+		"id": "hot"
+	},
+	"KM34": {
+		"line": "km",
+		"json": "KM",
+		"id": "shz"
+	},
+	"KM35": {
+		"line": "km",
+		"json": "KM",
+		"id": "kkw"
+	},
+	"KM36": {
+		"line": "km",
+		"json": "KM",
+		"id": "sgk"
+	},
+	"KM37": {
+		"line": "km",
+		"json": "KM",
+		"id": "hgn"
+	},
+	"KM38": {
+		"line": "km",
+		"json": "KM",
+		"id": "nkg"
+	},
+	"KM39": {
+		"line": "km",
+		"json": "KM",
+		"id": "sng"
+	},
+	"KM40": {
+		"line": "km",
+		"json": "KM",
+		"id": "naj"
+	},
+	"KM41": {
+		"line": "km",
+		"json": "KM",
+		"id": "kus"
+	},
+	"KM42": {
+		"line": "km",
+		"json": "KM",
+		"id": "ksj"
+	},
+	"KM43": {
+		"line": "km",
+		"json": "KM",
+		"id": "tyb"
+	},
+	"KM44": {
+		"line": "km",
+		"json": "KM",
+		"id": "ykd"
+	},
+	"KM45": {
+		"line": "km",
+		"json": "KM",
+		"id": "asy"
+	},
+	"KM46": {
+		"line": "km",
+		"json": "KM",
+		"id": "aeg"
+	},
+	"KM47": {
+		"line": "km",
+		"json": "KM",
+		"id": "tnk"
+	},
+	"KM48": {
+		"line": "km",
+		"json": "KM",
+		"id": "sob"
+	},
+	"KM49": {
+		"line": "km",
+		"json": "KM",
+		"id": "kst"
+	},
+	"KM50": {
+		"line": "km",
+		"json": "KM",
+		"id": "jbs"
+	},
+	"KM51": {
+		"line": "km",
+		"json": "KM",
+		"id": "kks"
+	},
+	"NA01": {
+		"line": "na",
+		"json": "NA",
+		"id": "tyb"
+	},
+	"NA02": {
+		"line": "na",
+		"json": "NA",
+		"id": "isy"
+	},
+	"NA03": {
+		"line": "na",
+		"json": "NA",
+		"id": "akm"
+	},
+	"NA04": {
+		"line": "na",
+		"json": "NA",
+		"id": "nka"
+	},
+	"KO01": {
+		"line": "ko",
+		"json": "KO",
+		"id": "sks"
+	},
+	"KO02": {
+		"line": "ko",
+		"json": "KO",
+		"id": "ktg"
+	},
+	"KO03": {
+		"line": "ko",
+		"json": "KO",
+		"id": "ooe"
+	},
+	"KO04": {
+		"line": "ko",
+		"json": "KO",
+		"id": "hgk"
+	},
+	"KO05": {
+		"line": "ko",
+		"json": "KO",
+		"id": "nko"
 	}
 }

@@ -705,13 +705,15 @@
 	},
 	"sks": {
 		"code": [
-			"OD19"
+			"OD19",
+			"KO01"
 		],
 		"name": "新笠寺",
 		"kana": "しんかさでら",
 		"roma": "Shin-kasadera",
 		"routes": [
-			"od"
+			"od",
+			"ko"
 		],
 		"lat": 35.0978847,
 		"lng": 136.9273372,
@@ -886,14 +888,16 @@
 	"ske": {
 		"code": [
 			"OD31",
-			"ON39"
+			"ON39",
+			"KM31"
 		],
 		"name": "栄町",
 		"kana": "さかえまち",
 		"roma": "Sakae-machi",
 		"routes": [
 			"od",
-			"on"
+			"on",
+			"km"
 		],
 		"lat": 35.1708285,
 		"lng": 136.9089085,
@@ -7636,5 +7640,444 @@
 		"lng": 137.1899048,
 		"id": "hko",
 		"govId": "232025"
+	},
+	"hsy": {
+		"code": [
+			"OD32",
+			"KM32"
+		],
+		"name": "久屋橋",
+		"kana": "ひさやばし",
+		"roma": "Hisayabashi",
+		"routes": [
+			"od",
+			"km"
+		],
+		"lat": 35.178218,
+		"lng": 136.9082498,
+		"id": "hsy",
+		"govId": "231002"
+	},
+	"kcm": {
+		"code": [
+			"OD33"
+		],
+		"name": "県庁前",
+		"kana": "けんちょうまえ",
+		"roma": "Kenchō-mae",
+		"routes": [
+			"od"
+		],
+		"lat": 35.181511,
+		"lng": 136.9046285,
+		"id": "kcm",
+		"govId": "231002"
+	},
+	"ngj": {
+		"code": [
+			"OD34"
+		],
+		"name": "名古屋城",
+		"kana": "なごやじょう",
+		"roma": "Nagoyajō",
+		"routes": [
+			"od"
+		],
+		"lat": 35.1829441,
+		"lng": 136.8975747,
+		"id": "ngj",
+		"govId": "231002"
+	},
+	"hot": {
+		"code": [
+			"KM33"
+		],
+		"name": "東大手",
+		"kana": "ひがしおおて",
+		"roma": "Higashiōte",
+		"routes": [
+			"km"
+		],
+		"lat": 35.1836217,
+		"lng": 136.9086459,
+		"id": "hot",
+		"govId": "231002"
+	},
+	"shz": {
+		"code": [
+			"KM34"
+		],
+		"name": "清水",
+		"kana": "しみず",
+		"roma": "Shimizu",
+		"routes": [
+			"km"
+		],
+		"lat": 35.1910706,
+		"lng": 136.9127716,
+		"id": "shz",
+		"govId": "231002"
+	},
+	"kkw": {
+		"code": [
+			"KM35"
+		],
+		"name": "黒川",
+		"kana": "くろかわ",
+		"roma": "Kurokawa",
+		"routes": [
+			"km"
+		],
+		"lat": 35.1971805,
+		"lng": 136.9121764,
+		"id": "kkw",
+		"govId": "231002"
+	},
+	"sgk": {
+		"code": [
+			"KM36"
+		],
+		"name": "志賀公園",
+		"kana": "しがこうえん",
+		"roma": "Shigakōen",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2036133,
+		"lng": 136.9115604,
+		"id": "sgk",
+		"govId": "231002"
+	},
+	"hgn": {
+		"code": [
+			"KM37"
+		],
+		"name": "萩野通",
+		"kana": "はぎのとおり",
+		"roma": "Haginotōri",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2078665,
+		"lng": 136.9111529,
+		"id": "hgn",
+		"govId": "231002"
+	},
+	"nkg": {
+		"code": [
+			"KM38"
+		],
+		"name": "中切町",
+		"kana": "なかぎりちょう",
+		"roma": "Nakagiri-chō",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2117223,
+		"lng": 136.9107859,
+		"id": "nkg",
+		"govId": "231002"
+	},
+	"sng": {
+		"code": [
+			"KM39"
+		],
+		"name": "庄内川",
+		"kana": "しょうないがわ",
+		"roma": "Shōnaigawa",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2173725,
+		"lng": 136.9103215,
+		"id": "sng",
+		"govId": "231002"
+	},
+	"naj": {
+		"code": [
+			"KM40"
+		],
+		"name": "西味鋺",
+		"kana": "にしあじま",
+		"roma": "Nishiajima",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2237023,
+		"lng": 136.9100251,
+		"id": "naj",
+		"govId": "231002"
+	},
+	"kus": {
+		"code": [
+			"KM41"
+		],
+		"name": "楠",
+		"kana": "くすのき",
+		"roma": "Kusunoki",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2291477,
+		"lng": 136.9098846,
+		"id": "kus",
+		"govId": "231002"
+	},
+	"ksj": {
+		"code": [
+			"KM42"
+		],
+		"name": "喜惣治",
+		"kana": "きそうじ",
+		"roma": "Kisōji",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2349319,
+		"lng": 136.9095904,
+		"id": "ksj",
+		"govId": "231002"
+	},
+	"tyb": {
+		"code": [
+			"KM43",
+			"NA01"
+		],
+		"name": "豊場",
+		"kana": "とよば",
+		"roma": "Toyoba",
+		"routes": [
+			"km",
+			"na"
+		],
+		"lat": 35.2413671,
+		"lng": 136.9089245,
+		"id": "tyb",
+		"govId": "233421"
+	},
+	"ykd": {
+		"code": [
+			"KM44"
+		],
+		"name": "豊山幸田",
+		"kana": "とよやまこうだ",
+		"roma": "Toyoyama-kōda",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2476287,
+		"lng": 136.9082623,
+		"id": "ykd",
+		"govId": "233421"
+	},
+	"asy": {
+		"code": [
+			"KM45"
+		],
+		"name": "青山下屋敷",
+		"kana": "あおやましもやしき",
+		"roma": "Aoyama-shimoyashiki",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2552697,
+		"lng": 136.9075296,
+		"id": "asy",
+		"govId": "232190"
+	},
+	"aeg": {
+		"code": [
+			"KM46"
+		],
+		"name": "青山江川",
+		"kana": "あおやまえかわ",
+		"roma": "Aoyama-ekawa",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2600819,
+		"lng": 136.907741,
+		"id": "aeg",
+		"govId": "232190"
+	},
+	"tnk": {
+		"code": [
+			"KM47"
+		],
+		"name": "多気中町",
+		"kana": "たきなかまち",
+		"roma": "Takinaka-machi",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2666778,
+		"lng": 136.9080496,
+		"id": "tnk",
+		"govId": "232190"
+	},
+	"sob": {
+		"code": [
+			"KM48"
+		],
+		"name": "下小針",
+		"kana": "しもおばり",
+		"roma": "Shimo'obari",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2746574,
+		"lng": 136.9087532,
+		"id": "sob",
+		"govId": "232190"
+	},
+	"kst": {
+		"code": [
+			"KM49"
+		],
+		"name": "小牧外堀",
+		"kana": "こまきそとぼり",
+		"roma": "Komaki-sotobori",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2793426,
+		"lng": 136.9101244,
+		"id": "kst",
+		"govId": "232190"
+	},
+	"jbs": {
+		"code": [
+			"KM50"
+		],
+		"name": "常普請",
+		"kana": "じょうぶし",
+		"roma": "Jōbushi",
+		"routes": [
+			"km"
+		],
+		"lat": 35.284555,
+		"lng": 136.9122717,
+		"id": "jbs",
+		"govId": "232190"
+	},
+	"kks": {
+		"code": [
+			"KM51"
+		],
+		"name": "小牧市",
+		"kana": "こまきし",
+		"roma": "Komaki-shi",
+		"routes": [
+			"km"
+		],
+		"lat": 35.2898135,
+		"lng": 136.9148293,
+		"id": "kks",
+		"govId": "232190"
+	},
+	"isy": {
+		"code": [
+			"NA02"
+		],
+		"name": "伊勢山",
+		"kana": "いせやま",
+		"roma": "Iseyama",
+		"routes": [
+			"na"
+		],
+		"lat": 35.2447658,
+		"lng": 136.9169824,
+		"id": "isy",
+		"govId": "232190"
+	},
+	"akm": {
+		"code": [
+			"NA03"
+		],
+		"name": "あいち航空ミュージアム",
+		"kana": "あいちこうくうみゅーじあむ",
+		"roma": "Aichi-museum-of-flight",
+		"routes": [
+			"na"
+		],
+		"lat": 35.2475376,
+		"lng": 136.9228992,
+		"id": "akm",
+		"govId": "233421"
+	},
+	"nka": {
+		"code": [
+			"NA04"
+		],
+		"name": "名古屋空港",
+		"kana": "なごやくうこう",
+		"roma": "Nagoya-airport",
+		"routes": [
+			"na"
+		],
+		"lat": 35.2536132,
+		"lng": 136.9191852,
+		"id": "nka",
+		"govId": "233421"
+	},
+	"ktg": {
+		"code": [
+			"KO02"
+		],
+		"name": "北頭",
+		"kana": "きたがしら",
+		"roma": "Kitagashira",
+		"routes": [
+			"ko"
+		],
+		"lat": 35.092289,
+		"lng": 136.9212177,
+		"id": "ktg",
+		"govId": "231002"
+	},
+	"ooe": {
+		"code": [
+			"KO03"
+		],
+		"name": "大江",
+		"kana": "おおえ",
+		"roma": "Ōe",
+		"routes": [
+			"ko"
+		],
+		"lat": 35.0909834,
+		"lng": 136.9135686,
+		"id": "ooe",
+		"govId": "231002"
+	},
+	"hgk": {
+		"code": [
+			"KO04"
+		],
+		"name": "東名古屋港",
+		"kana": "ひがしなごやこう",
+		"roma": "Higashi-nagoyakō",
+		"routes": [
+			"ko"
+		],
+		"lat": 35.0888668,
+		"lng": 136.8982873,
+		"id": "hgk",
+		"govId": "231002"
+	},
+	"nko": {
+		"code": [
+			"KO05"
+		],
+		"name": "名古屋港",
+		"kana": "なごやこう",
+		"roma": "Nagoyakō",
+		"routes": [
+			"ko"
+		],
+		"lat": 35.0922495,
+		"lng": 136.8817815,
+		"id": "nko",
+		"govId": "231002"
 	}
 }
