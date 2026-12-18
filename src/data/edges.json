@@ -6966,5 +6966,261 @@
 	{
 		"from": "KO03",
 		"to": "KO01"
+	},
+	{
+		"from": "KM31",
+		"to": "KM32"
+	},
+	{
+		"from": "KM32",
+		"to": "KM31"
+	},
+	{
+		"from": "KM33",
+		"to": "KM32"
+	},
+	{
+		"from": "KM32",
+		"to": "KM33"
+	},
+	{
+		"from": "KM33",
+		"to": "KM34"
+	},
+	{
+		"from": "KM34",
+		"to": "KM33"
+	},
+	{
+		"from": "KM35",
+		"to": "KM34"
+	},
+	{
+		"from": "KM34",
+		"to": "KM35"
+	},
+	{
+		"from": "KM35",
+		"to": "KM36"
+	},
+	{
+		"from": "KM36",
+		"to": "KM35"
+	},
+	{
+		"from": "KM37",
+		"to": "KM36"
+	},
+	{
+		"from": "KM36",
+		"to": "KM37"
+	},
+	{
+		"from": "KM37",
+		"to": "KM38"
+	},
+	{
+		"from": "KM38",
+		"to": "KM37"
+	},
+	{
+		"from": "KM39",
+		"to": "KM38"
+	},
+	{
+		"from": "KM38",
+		"to": "KM39"
+	},
+	{
+		"from": "KM39",
+		"to": "KM40"
+	},
+	{
+		"from": "KM40",
+		"to": "KM39"
+	},
+	{
+		"from": "KM41",
+		"to": "KM40"
+	},
+	{
+		"from": "KM40",
+		"to": "KM41"
+	},
+	{
+		"from": "KM41",
+		"to": "KM42"
+	},
+	{
+		"from": "KM42",
+		"to": "KM41"
+	},
+	{
+		"from": "KM43",
+		"to": "KM42"
+	},
+	{
+		"from": "KM42",
+		"to": "KM43"
+	},
+	{
+		"from": "KM43",
+		"to": "KM44"
+	},
+	{
+		"from": "KM44",
+		"to": "KM43"
+	},
+	{
+		"from": "KM45",
+		"to": "KM44"
+	},
+	{
+		"from": "KM44",
+		"to": "KM45"
+	},
+	{
+		"from": "KM45",
+		"to": "KM46"
+	},
+	{
+		"from": "KM46",
+		"to": "KM45"
+	},
+	{
+		"from": "KM47",
+		"to": "KM46"
+	},
+	{
+		"from": "KM46",
+		"to": "KM47"
+	},
+	{
+		"from": "KM47",
+		"to": "KM48"
+	},
+	{
+		"from": "KM48",
+		"to": "KM47"
+	},
+	{
+		"from": "KM49",
+		"to": "KM48"
+	},
+	{
+		"from": "KM48",
+		"to": "KM49"
+	},
+	{
+		"from": "KM49",
+		"to": "KM50"
+	},
+	{
+		"from": "KM50",
+		"to": "KM49"
+	},
+	{
+		"from": "KM51",
+		"to": "KM50"
+	},
+	{
+		"from": "KM50",
+		"to": "KM51"
+	},
+	{
+		"from": "KM31",
+		"to": "KM35"
+	},
+	{
+		"from": "KM35",
+		"to": "KM31"
+	},
+	{
+		"from": "KM38",
+		"to": "KM35"
+	},
+	{
+		"from": "KM35",
+		"to": "KM38"
+	},
+	{
+		"from": "KM38",
+		"to": "KM40"
+	},
+	{
+		"from": "KM40",
+		"to": "KM38"
+	},
+	{
+		"from": "KM43",
+		"to": "KM40"
+	},
+	{
+		"from": "KM40",
+		"to": "KM43"
+	},
+	{
+		"from": "KM43",
+		"to": "KM45"
+	},
+	{
+		"from": "KM45",
+		"to": "KM43"
+	},
+	{
+		"from": "KM49",
+		"to": "KM45"
+	},
+	{
+		"from": "KM45",
+		"to": "KM49"
+	},
+	{
+		"from": "KM49",
+		"to": "KM51"
+	},
+	{
+		"from": "KM51",
+		"to": "KM49"
+	},
+	{
+		"from": "KM38",
+		"to": "KM43"
+	},
+	{
+		"from": "KM43",
+		"to": "KM38"
+	},
+	{
+		"from": "KM35",
+		"to": "KM43"
+	},
+	{
+		"from": "KM43",
+		"to": "KM35"
+	},
+	{
+		"from": "NA01",
+		"to": "NA02"
+	},
+	{
+		"from": "NA02",
+		"to": "NA01"
+	},
+	{
+		"from": "NA03",
+		"to": "NA02"
+	},
+	{
+		"from": "NA02",
+		"to": "NA03"
+	},
+	{
+		"from": "NA03",
+		"to": "NA04"
+	},
+	{
+		"from": "NA04",
+		"to": "NA03"
 	}
 ]
