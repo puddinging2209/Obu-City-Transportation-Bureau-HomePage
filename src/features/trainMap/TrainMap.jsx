@@ -3,50 +3,60 @@ import CloseIcon from '@mui/icons-material/Close';
 import LayersIcon from '@mui/icons-material/Layers';
 import MenuIcon from '@mui/icons-material/Menu';
 import SearchIcon from '@mui/icons-material/Search';
-import { Autocomplete, Box, CircularProgress, Fab, InputAdornment, Stack, TextField, Typography, Zoom } from '@mui/material';
-import { useAtomValue, useSetAtom, useStore } from 'jotai';
+import { Box, CircularProgress, Fab, Stack, Zoom } from '@mui/material';
+import { useAtom, useAtomValue, useSetAtom, useStore } from 'jotai';
 import { AttributionControl, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import React from 'react';
-import Map from 'react-map-gl/maplibre';
+import Map, { useMap } from 'react-map-gl/maplibre';
 import { settingsAtom } from '../../atom/atom.js';
 import { BottomSheet } from './components/BottomSheet';
 import { LayersControl } from './components/LayersControl';
 import { LoginButton } from './components/LoginButton';
 import { TimeControl } from './components/TimeControl';
-import { TrainInfo } from './components/TrainInfo';
 import TrainPopup from './components/TrainPopup';
+import { TrainSearch } from './components/TrainSearch';
 import { layers, layersEnabledAtom, updateLayerEnabledAtom } from './states/layers';
 import { clearBottomSheetAtom, setBottomSheetComponentAtom, setBottomSheetTitleAtom } from './states/sheet';
 import { simulationTimeGetterAtom, timeAtom } from './states/time';
+import {
+	activeTrainIdAtom,
+	activeTrainPositionAtom,
+	isTrackingAtom,
+	isTrainSearchOpenAtom,
+	pointerState,
+} from './states/train';
 
 setWorkerUrl(maplibreWorkerUrl);
 
-function getStoppedTrains(trains, stoppingSta, stoppedTrainIndicesByStation, previousStoppedTrains = []) {
-	if (!stoppingSta) return [];
+const DEFAULT_UPDATE_FPS = 60;
+// requestAnimationFrame の時刻は揺れるので、周期ちょうどを待つと 60fps 指定でも間引かれてしまう
+const FRAME_TOLERANCE_MS = 2;
 
-	const stoppedTrains = (stoppedTrainIndicesByStation?.[stoppingSta] ?? []).map((index) => trains[index]);
-	if (
-		stoppedTrains.length === previousStoppedTrains.length &&
-		stoppedTrains.every((train, index) => train.number === previousStoppedTrains[index].number)
-	) {
-		return previousStoppedTrains;
-	}
+/**
+ * 追従を始めたとき・追従する列車が切り替わったときに、地図の中心を列車に合わせる。
+ * 追従中の毎フレームの移動は、揺れないよう列車レイヤー側(layers/trains.js)が更新と同じタスクで行う
+ */
+function TrainTracker() {
+	const { current: map } = useMap();
+	const store = useStore();
+	const isTracking = useAtomValue(isTrackingAtom);
+	const activeTrainId = useAtomValue(activeTrainIdAtom);
 
-	return stoppedTrains.map((train) => ({ ...train, position: [...train.coordinate].reverse() }));
-}
+	React.useEffect(() => {
+		const position = store.get(activeTrainPositionAtom);
+		if (isTracking && position && !pointerState.isDown) {
+			map?.jumpTo({ center: position, essential: true });
+		}
+	}, [map, store, isTracking, activeTrainId]);
 
-function normalizeTrainPosition(position) {
-	const [first, second] = position;
-	return Math.abs(first) <= 90 && Math.abs(second) > 90 ? [second, first] : [...position];
+	return null;
 }
 
 function TrainMapContent({ mapTheme }) {
-	const date = new Date();
 	const store = useStore();
 	const containerRef = React.useRef();
-	const mapRef = React.useRef(null);
 	const layersRef = React.useRef([]);
 	const [isLoading, setIsLoading] = React.useState(true);
 	const layersEnabled = useAtomValue(layersEnabledAtom);
@@ -57,143 +67,50 @@ function TrainMapContent({ mapTheme }) {
 	const setBottomSheetContent = useSetAtom(setBottomSheetComponentAtom);
 	const setBottomSheetTitle = useSetAtom(setBottomSheetTitleAtom);
 	const clearBottomSheet = useSetAtom(clearBottomSheetAtom);
+	const setIsTracking = useSetAtom(isTrackingAtom);
+	const [showTrainSearch, setShowTrainSearch] = useAtom(isTrainSearchOpenAtom);
 
-	const { updateInterval } = useAtomValue(settingsAtom).map;
-	const effectiveUpdateInterval = true ? updateInterval : 100;
+	// 更新頻度は 1 秒あたりの更新回数(30, 60 など)で指定する
+	const { updateFramerate } = useAtomValue(settingsAtom).map;
+	const updateFps = Number(updateFramerate);
+	const frameIntervalMs = 1000 / (updateFps > 0 ? updateFps : DEFAULT_UPDATE_FPS);
 
-	// ★ 追従ポップアップ用のState
-	const [activeTrain, setActiveTrain] = React.useState(null); // { id, position: [lng, lat], type, rawTrainData }
-	const [isTracking, setIsTracking] = React.useState(false);
-	const [searchTrains, setSearchTrains] = React.useState([]);
-	const [trainSearchInput, setTrainSearchInput] = React.useState('');
-	const [showTrainSearch, setShowTrainSearch] = React.useState(false);
-	const currentTrainsRef = React.useRef({ trains: [], sec: 0 });
-	const searchTrainOptionsRef = React.useRef([]);
-	const showTrainSearchRef = React.useRef(showTrainSearch);
-	showTrainSearchRef.current = showTrainSearch;
-	const isTrackingRef = React.useRef(isTracking);
-	isTrackingRef.current = isTracking;
-	const isPointerDownRef = React.useRef(false);
-	const pointerStartRef = React.useRef(null);
+	// 再レンダリングのたびに ref コールバックが作り直されて 'load' が二重に登録されないよう固定する
+	const initializedMapRef = React.useRef(null);
+	const mapHandle = React.useCallback(
+		(mapEl) => {
+			if (!mapEl || initializedMapRef.current === mapEl) return;
+			initializedMapRef.current = mapEl;
+			mapEl.on('load', async () => {
+				const map = mapEl.getMap();
+				map.addControl(new NavigationControl());
+				map.addControl(new AttributionControl({ compact: true }), 'top-left');
 
-	// ★ イベントリスナー内で常に最新の activeTrain.id を参照できるようにするためのRef
-	const activeTrainIdRef = React.useRef(null);
-	activeTrainIdRef.current = activeTrain?.id;
-
-	// ★ ポップアップ内のボタンからボトムシートを開く処理
-	const handleOpenBottomSheet = (trainData) => {
-		setBottomSheetContent(TrainInfo, { train: trainData });
-		setBottomSheetTitle('列車情報');
-	};
-
-	const handleSwitchTrain = (nextTrain, stoppedTrains) => {
-		setActiveTrain((prev) => ({
-			...prev,
-			id: nextTrain.number,
-			position: nextTrain.position,
-			rawTrainData: nextTrain,
-			stoppedTrains,
-		}));
-	};
-
-	const mapHandle = (mapEl) => {
-		if (!mapEl) {
-			return;
-		}
-		mapRef.current = mapEl;
-		mapEl.on('load', async () => {
-			const map = mapEl.getMap();
-			map.addControl(new NavigationControl());
-			map.addControl(new AttributionControl({ compact: true }), 'top-left');
-
-			for (const l of layers.toReversed()) {
-				try {
-					// ★ 列車レイヤー初期化用に関数を拡張して引数を渡す
-					const layer = await l({
-						map,
-						store,
-						mapTheme,
-						onSelectTrain: (trainInfo) => {
-							setActiveTrain(trainInfo);
-						},
-						onUpdateActiveTrain: ({ points, trains, stoppedTrainIndicesByStation, sec }) => {
-							currentTrainsRef.current.trains = trains;
-							currentTrainsRef.current.sec = sec;
-							if (showTrainSearchRef.current) {
-								refreshSearchTrainOptions();
-							}
-							if (!activeTrainIdRef.current) return;
-
-							const currentTrain = points.find((p) => p.id === activeTrainIdRef.current);
-							if (currentTrain) {
-								setActiveTrain((prev) => {
-									if (!prev) return null;
-									const currentTrainData = trains.find((train) => train.number === activeTrainIdRef.current);
-									const stoppedTrains = getStoppedTrains(
-										trains,
-										currentTrainData?.stoppingSta,
-										stoppedTrainIndicesByStation,
-										prev.stoppedTrains,
-									);
-									if (prev.position[0] === currentTrain.position[0] && prev.position[1] === currentTrain.position[1]) {
-										return { ...prev, sec, stoppedTrains };
-									}
-									return { ...prev, sec, position: currentTrain.position, stoppedTrains };
-								});
-								if (isTrackingRef.current && !isPointerDownRef.current) {
-									jumpToPos(currentTrain.position);
-								}
-								return;
-							}
-
-							setActiveTrain((prev) => {
-								if (!prev) return null;
-								const nextTrainNumber = prev.rawTrainData?.nextTrainNum;
-								if (!nextTrainNumber) {
-									return null;
-								}
-
-								const nextTrain = trains?.find((t) => String(t.number) === String(nextTrainNumber));
-								if (!nextTrain) {
-									return null;
-								}
-
-								if (isTrackingRef.current && !isPointerDownRef.current) {
-									jumpToPos(nextTrain.coordinate);
-								}
-
-								return {
-									id: nextTrain.number,
-									sec,
-									position: [...nextTrain.coordinate].reverse(),
-									type: nextTrain.type,
-									rawTrainData: nextTrain,
-								};
-							});
-						},
-					});
-
-					if (!layer) {
-						continue;
+				const enabledStates = store.get(layersEnabledAtom);
+				for (const l of layers.toReversed()) {
+					try {
+						const layer = await l({ map, store, mapTheme });
+						if (!layer) continue;
+						layersRef.current.push(layer);
+						const enabled = enabledStates[layer.id] ?? layer.defaultEnabled;
+						enabled ? layer.enable() : layer.disable();
+						updateLayerEnabled(layer.id, enabled);
+					} catch (e) {
+						console.error(e);
 					}
-					layersRef.current.push(layer);
-					const enabled = layersEnabled[layer.id] ?? layer.defaultEnabled;
-					enabled ? layer.enable() : layer.disable();
-					updateLayerEnabled(layer.id, enabled);
-				} catch (e) {
-					console.error(e);
 				}
-			}
-			layersRef.current.reverse();
-			setIsLoading(false);
-		});
-	};
+				layersRef.current.reverse();
+				setIsLoading(false);
+			});
+		},
+		[mapTheme, store, updateLayerEnabled],
+	);
 
 	React.useEffect(() => {
 		let id;
 		let latestUpdatedAt = 0;
 		const tick = (now) => {
-			if (now - latestUpdatedAt >= effectiveUpdateInterval) {
+			if (now - latestUpdatedAt >= frameIntervalMs - FRAME_TOLERANCE_MS) {
 				const sec = getSimulationTime();
 				layersRef.current.forEach((l) => {
 					if (layersEnabled[l.id]) l.update(sec);
@@ -204,7 +121,7 @@ function TrainMapContent({ mapTheme }) {
 		};
 		id = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(id);
-	}, [layersRef, timeState, layersEnabled, effectiveUpdateInterval]);
+	}, [layersRef, timeState, layersEnabled, frameIntervalMs]);
 
 	React.useEffect(() => {
 		if (!containerRef.current) return;
@@ -219,83 +136,31 @@ function TrainMapContent({ mapTheme }) {
 		};
 	}, [containerRef]);
 
-	function jumpToPos(pos) {
-		if (!pos) return;
-		mapRef.current?.getMap().jumpTo({ center: normalizeTrainPosition(pos), essential: true });
-	}
-
-	function getSearchTrainOptions() {
-		return currentTrainsRef.current.trains
-			.filter((train) => train.coordinate)
-			.map(({ number, type }) => ({ number, type }));
-	}
-
-	function refreshSearchTrainOptions() {
-		const trains = currentTrainsRef.current.trains;
-		const previous = searchTrainOptionsRef.current;
-		let index = 0;
-		let hasChanged = false;
-		for (const train of trains) {
-			if (!train.coordinate) continue;
-			if (previous[index]?.number !== train.number || previous[index]?.type !== train.type) {
-				hasChanged = true;
-				break;
-			}
-			index++;
-		}
-		if (!hasChanged && index === previous.length) {
-			return;
-		}
-
-		const options = getSearchTrainOptions();
-		searchTrainOptionsRef.current = options;
-		setSearchTrains(options);
-	}
-
-	function selectSearchTrain(option) {
-		if (!option) return;
-		const { trains, sec } = currentTrainsRef.current;
-		const train = trains.find((candidate) => String(candidate.number) === String(option.number));
-		if (!train) return;
-		const position = normalizeTrainPosition(train.coordinate);
-		const stoppedTrains =
-			train.stoppingSta ?
-				trains
-					.filter((stoppedTrain) => stoppedTrain.stoppingSta === train.stoppingSta)
-					.map((stoppedTrain) => ({ ...stoppedTrain, position: [...stoppedTrain.coordinate].reverse() }))
-			:	[];
-		setActiveTrain({
-			id: train.number,
-			sec,
-			position,
-			rawTrainData: train,
-			stoppedTrains,
-		});
-		jumpToPos(position);
-		setIsTracking(true);
-	}
-
+	// 追従中にポインタが一定距離(4px)以上動いたら追従を解除する。タップ中の小さな揺れは無視する
 	function startPointerInteraction(event) {
-		isPointerDownRef.current = true;
-		pointerStartRef.current = event.point;
+		pointerState.isDown = true;
+		pointerState.start = event.point;
 	}
 
 	function updatePointerInteraction(event) {
-		if (!isPointerDownRef.current || !pointerStartRef.current) return;
-		if (!isTrackingRef.current) return;
+		if (!pointerState.isDown || !pointerState.start) return;
+		if (!store.get(isTrackingAtom)) return;
 
-		const dx = event.point.x - pointerStartRef.current.x;
-		const dy = event.point.y - pointerStartRef.current.y;
+		const dx = event.point.x - pointerState.start.x;
+		const dy = event.point.y - pointerState.start.y;
 		if (dx * dx + dy * dy >= 16) {
-			isPointerDownRef.current = false;
-			pointerStartRef.current = null;
+			endPointerInteraction();
 			setIsTracking(false);
 		}
 	}
 
 	function endPointerInteraction() {
-		isPointerDownRef.current = false;
-		pointerStartRef.current = null;
+		pointerState.isDown = false;
+		pointerState.start = null;
+	}
+
+	function toggleTrainSearch() {
+		setShowTrainSearch(!showTrainSearch);
 	}
 
 	return (
@@ -311,6 +176,8 @@ function TrainMapContent({ mapTheme }) {
 						zIndex: 1052,
 						justifyContent: 'center',
 						alignItems: 'center',
+						// 読み込み中はピンチズーム・スクロールなどのタッチ操作を無効にする
+						touchAction: 'none',
 					}}
 				>
 					<CircularProgress></CircularProgress>
@@ -325,6 +192,9 @@ function TrainMapContent({ mapTheme }) {
 					zoom: 10,
 				}}
 				attributionControl={false}
+				touchZoomRotate={!isLoading}
+				dragPan={!isLoading}
+				scrollZoom={!isLoading}
 				mapStyle={
 					mapTheme === 'dark' ?
 						'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
@@ -339,66 +209,10 @@ function TrainMapContent({ mapTheme }) {
 				onTouchEnd={endPointerInteraction}
 				onDragStart={() => setIsTracking(false)}
 			>
-				{/* ★ activeTrainが存在するときだけポップアップを表示 */}
-				{activeTrain && (
-					<TrainPopup
-						train={activeTrain}
-						setActiveTrain={setActiveTrain}
-						handleOpenBottomSheet={handleOpenBottomSheet}
-						handleSwitchTrain={handleSwitchTrain}
-						isTracking={isTracking}
-						setIsTracking={setIsTracking}
-					></TrainPopup>
-				)}
+				<TrainTracker />
+				<TrainPopup />
 			</Map>
-			{showTrainSearch && (
-				<Autocomplete
-					options={searchTrains}
-					value={null}
-					inputValue={trainSearchInput}
-					onInputChange={(_event, value) => setTrainSearchInput(value)}
-					onChange={(_event, train) => selectSearchTrain(train)}
-					getOptionLabel={(train) => String(train.number)}
-					filterOptions={(options, { inputValue }) => {
-						const query = inputValue.trim().toLowerCase();
-						return query ? options.filter((train) => String(train.number).toLowerCase().includes(query)) : [];
-					}}
-					noOptionsText={trainSearchInput.trim() ? '該当する列車がありません' : '列車番号を入力してください'}
-					renderOption={(props, train) => (
-						<Box component='li' {...props} key={train.number}>
-							<Typography>{train.number}</Typography>
-							<Typography variant='caption' color='text.secondary'>
-								{train.type}
-							</Typography>
-						</Box>
-					)}
-					renderInput={(params) => (
-						<TextField
-							{...params}
-							placeholder='列車番号を検索'
-							inputProps={{ ...params.inputProps, 'aria-label': '列車番号を検索' }}
-							InputProps={{
-								...params.InputProps,
-								startAdornment: (
-									<>
-										<InputAdornment position='start'>
-											<SearchIcon fontSize='small' />
-										</InputAdornment>
-										{params.InputProps.startAdornment}
-									</>
-								),
-							}}
-						/>
-					)}
-					sx={{
-						position: 'absolute',
-						top: 40,
-						right: 48,
-						width: { xs: 'calc(100% - 56px)', sm: 320 },
-						zIndex: 1,
-					}}
-				/>
-			)}
+			{showTrainSearch && <TrainSearch />}
 			<Stack
 				sx={{
 					position: 'absolute',
@@ -408,17 +222,7 @@ function TrainMapContent({ mapTheme }) {
 				spacing={2}
 			>
 				<Zoom in={isFabsOpen} unmountOnExit style={{ transitionDelay: isFabsOpen ? '200ms' : '0ms' }}>
-					<Fab
-						onClick={() => {
-							if (showTrainSearch) {
-								setShowTrainSearch(false);
-								setTrainSearchInput('');
-							} else {
-								refreshSearchTrainOptions();
-								setShowTrainSearch(true);
-							}
-						}}
-					>
+					<Fab onClick={toggleTrainSearch}>
 						<SearchIcon />
 					</Fab>
 				</Zoom>

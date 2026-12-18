@@ -3,28 +3,36 @@ import LocationPinIcon from '@mui/icons-material/LocationPin';
 import SkipNextIcon from '@mui/icons-material/SkipNext';
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz';
 import { Box, Button, Dialog, DialogTitle, IconButton, List, ListItemButton, ListItemText, Stack, Tooltip, Typography, useTheme } from '@mui/material';
-import { useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import React from 'react';
 import { Popup } from 'react-map-gl/maplibre';
 import linesData from '../../../data/lines.json';
 import { label } from '../../../utils/Station';
 import { toTimeString } from '../../../utils/Time';
+import { setBottomSheetComponentAtom, setBottomSheetTitleAtom } from '../states/sheet';
 import { setSecondAtom } from '../states/time';
+import { activeTrainAtom, closeTrainPopupAtom, isTrackingAtom, isTrainPopupOpenAtom, switchTrainAtom } from '../states/train';
+import { TrainInfo } from './TrainInfo';
 
-function normalizePopupPosition(position) {
-	if (!Array.isArray(position) || position.length < 2) {
-		return [0, 0];
-	}
-	const [first, second] = position;
-	if (Math.abs(first) <= 90 && Math.abs(second) > 90) {
-		return [second, first];
-	}
-	return [first, second];
+/** 選択中の列車のポップアップ。選択状態は atom から読む */
+export default function TrainPopup() {
+	const train = useAtomValue(activeTrainAtom);
+	const isOpen = useAtomValue(isTrainPopupOpenAtom);
+	return train && isOpen ? <TrainPopupContent train={train} /> : null;
 }
 
-export default function TrainPopup({ train, setActiveTrain, handleOpenBottomSheet, handleSwitchTrain, isTracking, setIsTracking }) {
+function TrainPopupContent({ train }) {
 	const setSecond = useSetAtom(setSecondAtom);
-	const position = React.useMemo(() => normalizePopupPosition(train.position), [train.position]);
+	const [isTracking, setIsTracking] = useAtom(isTrackingAtom);
+	const closePopup = useSetAtom(closeTrainPopupAtom);
+	const switchTrain = useSetAtom(switchTrainAtom);
+	const setBottomSheetContent = useSetAtom(setBottomSheetComponentAtom);
+	const setBottomSheetTitle = useSetAtom(setBottomSheetTitleAtom);
+	const position = train.position;
+	const handleOpenBottomSheet = (trainData) => {
+		setBottomSheetContent(TrainInfo, { train: trainData });
+		setBottomSheetTitle('列車情報');
+	};
 	const otherStoppedTrains = train.stoppedTrains?.filter((stoppedTrain) => stoppedTrain.number !== train.rawTrainData.number) ?? [];
 	const [isStoppedTrainDialogOpen, setIsStoppedTrainDialogOpen] = React.useState(false);
 	const sec = train.sec < 10800 ? train.sec + 86400 : train.sec;
@@ -63,7 +71,7 @@ export default function TrainPopup({ train, setActiveTrain, handleOpenBottomShee
 			offset={15}
 			closeButton={false}
 			closeOnClick={false}
-			onClose={() => setActiveTrain(null)}
+			onClose={closePopup}
 		>
 			{/* MapLibreの標準CSSをMUIのテーマカラーに上書きするグローバルstyle */}
 			<style>{`
@@ -101,7 +109,7 @@ export default function TrainPopup({ train, setActiveTrain, handleOpenBottomShee
 				</IconButton>
 				<IconButton
 					size='medium'
-					onClick={() => setActiveTrain(null)}
+					onClick={closePopup}
 					sx={{
 						position: 'absolute',
 						top: 0,
@@ -174,8 +182,8 @@ export default function TrainPopup({ train, setActiveTrain, handleOpenBottomShee
 			<Dialog open={isStoppedTrainDialogOpen} onClose={() => setIsStoppedTrainDialogOpen(false)} fullWidth maxWidth='xs'>
 				<DialogTitle>{label(currentStop?.id)}に停車中の列車</DialogTitle>
 				<List disablePadding>
-					{train.stoppedTrains
-						?.sort((a, b) => a.stops.find((s) => s.id === currentStop?.id).dep - b.stops.find((s) => s.id === currentStop?.id).dep)
+					{[...(train.stoppedTrains ?? [])]
+						.sort((a, b) => a.stops.find((s) => s.id === currentStop?.id).dep - b.stops.find((s) => s.id === currentStop?.id).dep)
 						.map((stoppedTrain) => {
 							const stoppedTrainTerminal =
 								stoppedTrain.stops.at(-1).id !== 'ct2' ? label(stoppedTrain.stops.at(-1).id) : '中部国際空港';
@@ -196,7 +204,7 @@ export default function TrainPopup({ train, setActiveTrain, handleOpenBottomShee
 									disabled={isSelected}
 									onClick={() => {
 										setIsStoppedTrainDialogOpen(false);
-										handleSwitchTrain(stoppedTrain, train.stoppedTrains);
+										switchTrain(stoppedTrain, train.stoppedTrains);
 									}}
 								>
 									<ListItemText
