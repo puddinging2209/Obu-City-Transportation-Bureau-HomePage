@@ -98,17 +98,26 @@ function Settings() {
 				<Card sx={{ borderRadius: `0 0 ${theme.shape.borderRadius}px ${theme.shape.borderRadius}px` }}>
 					<CardContent>
 						<Stack direction='row' justifyContent='space-between' alignItems='center' nowrap>
-							位置更新頻度
+							列車のフレームレート
 							<ToggleButtonGroup
 								size='small'
-								value={String(settings.map.updateInterval)}
-								onChange={(e, v) => setSettings({ ...settings, map: { ...settings.map, updateInterval: Number(v) } })}
+								value={String(settings.map.updateFramerate)}
+								onChange={(e, v) => setSettings({ ...settings, map: { ...settings.map, updateFramerate: Number(v) } })}
 								exclusive
 							>
 								<ToggleButton value='0'>デフォルト</ToggleButton>
-								<ToggleButton value='50'>50ms</ToggleButton>
-								<ToggleButton value='100'>100ms</ToggleButton>
+								<ToggleButton value='15'>15fps</ToggleButton>
+								<ToggleButton value='30'>30fps</ToggleButton>
 							</ToggleButtonGroup>
+						</Stack>
+					</CardContent>
+					<CardContent>
+						<Stack direction='row' justifyContent='space-between' alignItems='center' nowrap>
+							3D表示
+							<Checkbox
+								checked={settings.map.show3d}
+								onChange={(e, v) => setSettings({ ...settings, map: { ...settings.map, show3d: e.target.checked } })}
+							/>
 						</Stack>
 					</CardContent>
 				</Card>
@@ -143,7 +152,7 @@ function Settings() {
 									</Select>
 								</Stack>
 							</>
-						:	<Typography>称号がまだありません</Typography>}
+							: <Typography>称号がまだありません</Typography>}
 					</CardContent>
 				</Card>
 			</TabPanel>
