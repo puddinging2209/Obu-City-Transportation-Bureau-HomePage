@@ -106,5 +106,14 @@
 			"light": "#FF0000",
 			"dark": "#ff7a7a"
 		}
+	},
+	"回送": {
+		"name": "回送",
+		"roma": "out-of-service",
+		"code": "oos",
+		"color": {
+			"light": "#8c8c8c",
+			"dark": "#8c8c8c"
+		}
 	}
 }

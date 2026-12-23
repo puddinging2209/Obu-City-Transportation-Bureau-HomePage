@@ -1,7 +1,7 @@
 <svg
 	xmlns="http://www.w3.org/2000/svg"
-	viewBox="0 0 1200 200"
-	width="1200"
+	viewBox="0 0 1300 200"
+	width="1300"
 	height="200"
 >
 	<g transform="translate(0 5)">
@@ -77,6 +77,12 @@
 		stroke="white"
 		stroke-width="10"
 	/>
+	<path
+		d="M1250 10 L1280 90 L1220 90 Z"
+		fill="#8C8C8C"
+		stroke="white"
+		stroke-width="10"
+	/>
 	<path d="M50 110 L80 190 L20 190 Z" fill="#fff" stroke="#444" stroke-width="10" />
 	<path d="M150 110 L180 190 L120 190 Z" fill="#fff" stroke="#444" stroke-width="10" />
 	<path d="M250 110 L280 190 L220 190 Z" fill="#fff" stroke="#444" stroke-width="10" />
@@ -89,5 +95,6 @@
 	<path d="M950 110 L980 190 L920 190 Z" fill="#FFE66D" stroke="#444" stroke-width="10" />
 	<path d="M1050 110 L1080 190 L1020 190 Z" fill="#ff7a7a" stroke="#444" stroke-width="10" />
 	<path d="M1150 110 L1180 190 L1120 190 Z" fill="#ff7a7a" stroke="#444" stroke-width="10" />
+	<path d="M1250 110 L1280 190 L1220 190 Z" fill="#8c8c8c" stroke="#444" stroke-width="10" />
 	</g>
 </svg>

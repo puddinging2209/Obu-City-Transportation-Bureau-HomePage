@@ -17,7 +17,13 @@ function filterTrains(options, { inputValue }) {
 		const number = String(train.number).toLowerCase();
 		const index = number.indexOf(query);
 		if (index < 0) continue;
-		matches.push({ train, score: number === query ? 0 : index === 0 ? 1 : 2 });
+		matches.push({
+			train,
+			score:
+				number === query ? 0
+				: index === 0 ? 1
+				: 2,
+		});
 	}
 	return matches
 		.sort((a, b) => a.score - b.score || collator.compare(String(a.train.number), String(b.train.number)))
@@ -78,7 +84,7 @@ export function TrainSearch() {
 			)}
 			sx={{
 				position: 'absolute',
-				top: 40,
+				top: { xs: 40, md: 16 },
 				right: 48,
 				width: { xs: 'calc(100% - 56px)', sm: 320 },
 				zIndex: 1,
