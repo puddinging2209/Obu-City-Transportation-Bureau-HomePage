@@ -20,10 +20,11 @@ export const settingsAtom = atom(
 			theme: 'light',
 			changeTypeColorInDarkToLight: false,
 			showSeconds: false,
+			showOutOfServices: false,
 		},
 		map: {
 			updateFramerate: 0,
-			show3d: true
+			show3d: true,
 		},
 		title: {
 			showTitle: false,
@@ -31,10 +32,10 @@ export const settingsAtom = atom(
 		...(localStorage.getItem('settings') ?
 			localStorage.getItem('settings')?.includes('general') ?
 				JSON.parse(localStorage.getItem('settings'))
-				: {
+			:	{
 					general: JSON.parse(localStorage.getItem('settings')),
 				}
-			: {}),
+		:	{}),
 	},
 	(get, set, settings) => {
 		localStorage.setItem('settings', JSON.stringify(settings));
@@ -45,7 +46,7 @@ export const settingsAtom = atom(
 export const myStationsAtom = atom(
 	localStorage.getItem('myStations') ?
 		JSON.parse(localStorage.getItem('myStations')).map((v) => (typeof v === 'string' ? v : v.id || id(v.name)))
-		: ['obu'],
+	:	['obu'],
 );
 
 export const addMyStationAtom = atom(null, (get, set, s) => {

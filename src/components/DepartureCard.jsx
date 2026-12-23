@@ -2,9 +2,9 @@ import React from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
 import { Box, Button, Card, CardContent, CircularProgress, IconButton, MenuItem, Select, Stack, Typography } from '@mui/material';
-import { useAtom, useSetAtom } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 
-import { addMyStationAtom, myStationsAtom } from '../atom/atom.js';
+import { addMyStationAtom, myStationsAtom, settingsAtom } from '../atom/atom.js';
 
 import DepartureListDialog from './DepartureListDialog.jsx';
 import DepartureRow from './DepartureRow.jsx';
@@ -23,6 +23,7 @@ const LineContext = React.createContext(null);
 
 function DepartureCard({ station, addButton = false, removeButton = false }) {
 	const [myStations, setMyStations] = useAtom(myStationsAtom);
+	const showOutOfServices = useAtomValue(settingsAtom).general.showOutOfServices;
 
 	const [direction, setDirection] = React.useState(0);
 	const [departures, setDepartures] = React.useState([]);
@@ -31,11 +32,11 @@ function DepartureCard({ station, addButton = false, removeButton = false }) {
 
 	React.useEffect(() => {
 		setLoading(true);
-		getDeparture(station, directionOptions[direction]).then((deps) => {
+		getDeparture(station, directionOptions[direction], showOutOfServices).then((deps) => {
 			setDepartures(deps);
 			setLoading(false);
 		});
-	}, [direction]);
+	}, [direction, showOutOfServices]);
 
 	const addMyStation = useSetAtom(addMyStationAtom);
 

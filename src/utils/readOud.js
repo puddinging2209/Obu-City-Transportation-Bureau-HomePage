@@ -1,7 +1,7 @@
 import lines from '../data/lines.json';
 import { id_number, name_number } from './Station.js';
 import { adjustTime } from './Time.js';
-import { terminal, typeName } from './Train.js';
+import { isOutOfService, terminal, typeName } from './Train.js';
 import { fetchOud } from './oudFileLoader.js';
 
 let dias = {};
@@ -185,7 +185,7 @@ function mergeMultilayerTrain(deps) {
  * 	@param {string} station 駅id
  * 	@param {{line: string, id: string}} direction 方向
  */
-async function getDeparture(station, direction) {
+async function getDeparture(station, direction, showOutOfServices = false) {
 	const diagram = await dia(lines[direction.line].json);
 	const rosen = lines[direction.line].code;
 	const stationIndex = indexofFromStation(diagram, station, rosen, direction);
@@ -196,7 +196,8 @@ async function getDeparture(station, direction) {
 		(tra) =>
 			tra.timetable._data[d === 0 ? stationIndex : numofStations - 1 - stationIndex]?.stopType === 1 &&
 			tra.timetable._data[d === 0 ? stationIndex : numofStations - 1 - stationIndex]?.departure !== undefined &&
-			tra.timetable._data[d === 0 ? stationIndex + 1 : numofStations - stationIndex],
+			tra.timetable._data[d === 0 ? stationIndex + 1 : numofStations - stationIndex] &&
+			(showOutOfServices || !isOutOfService(typeName(tra, diagram, station))),
 	);
 	if (rosen === 'KT') {
 		if (direction.line === 'ktr' && station !== 'obu') {

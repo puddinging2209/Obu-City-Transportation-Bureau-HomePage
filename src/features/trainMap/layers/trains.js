@@ -6,6 +6,7 @@ import { settingsAtom } from '../../../atom/atom.js';
 import linesData from '../../../data/lines.json';
 import typesData from '../../../data/types.json';
 import { dia } from '../.././../utils/readOud';
+import { isOutOfService } from '../../../utils/Train.js';
 import {
 	activeTrainAtom,
 	activeTrainPositionAtom,
@@ -78,6 +79,33 @@ export async function initializeTrainsLayer({ map, store, mapTheme }) {
 
 	/** 立体表示にするか。設定 map.show3d が false、または縮尺が小さいときは従来の三角形 */
 	const shouldShow3d = () => store.get(settingsAtom).map?.show3d !== false && map.getZoom() >= MIN_ZOOM_FOR_3D;
+	const getVisibleTrains = () => {
+		const showOutOfServices = store.get(settingsAtom).general.showOutOfServices;
+		return latest.trains.filter((train) => showOutOfServices || !isOutOfService(train.type));
+	};
+	const updateSearchTrainOptions = () => {
+		const showOutOfServices = store.get(settingsAtom).general.showOutOfServices;
+		store.set(
+			searchTrainOptionsAtom,
+			Array.from(trainDetails.values())
+				.filter((train) => showOutOfServices || !isOutOfService(train.type))
+				.map(({ number, type, startAt, endAt }) => ({ number, type, startAt, endAt })),
+		);
+	};
+	const syncVisibleTrains = () => {
+		if (!latest) return;
+		const trains = getVisibleTrains();
+		const stoppedTrainIndicesByStation = {};
+		trains.forEach((train, index) => {
+			if (train.stoppingSta) (stoppedTrainIndicesByStation[train.stoppingSta] ??= []).push(index);
+		});
+		const payload = { trains, stoppedTrainIndicesByStation, sec: latest.sec };
+		if (store.get(activeTrainAtom)) {
+			flushSync(() => store.set(syncTrainsAtom, payload));
+		} else {
+			store.set(syncTrainsAtom, payload);
+		}
+	};
 
 	const select = (e) => {
 		if (e.object) store.set(selectTrainAtom, e.object.id);
@@ -147,7 +175,10 @@ export async function initializeTrainsLayer({ map, store, mapTheme }) {
 		}
 
 		const isInView = createViewFilter(map);
-		const trainsInView = latest.trains.filter((train) => isInView(train.position));
+		const showOutOfServices = store.get(settingsAtom).general.showOutOfServices;
+		const trainsInView = latest.trains.filter(
+			(train) => (showOutOfServices || !isOutOfService(train.type)) && isInView(train.position),
+		);
 		const layers = shouldShow3d() ? [create3dLayer(trainsInView)] : createTriangleLayers(trainsInView);
 		trainOverlay.setProps({ layers: layers.filter(Boolean) });
 	};
@@ -160,6 +191,14 @@ export async function initializeTrainsLayer({ map, store, mapTheme }) {
 		}
 	};
 
+	const unsubscribeSettings = store.sub(settingsAtom, () => {
+		updateSearchTrainOptions();
+		syncVisibleTrains();
+		renderLayer();
+		followActiveTrain();
+	});
+	map.once('remove', unsubscribeSettings);
+
 	// 移動後に画面外だった列車を表示するため、操作が止まったときも描き直す。
 	// 追従中の jumpTo は毎回 moveend を発火するので、直前に描いていれば省く(余白で足りる)
 	map.on('moveend', () => {
@@ -170,29 +209,17 @@ export async function initializeTrainsLayer({ map, store, mapTheme }) {
 		switch (data.type) {
 			case 'trainsReady': {
 				trainDetails = new Map(data.trains.map((train) => [train.number, train]));
-				// 列車検索の候補は走行中かどうかに関わらず全列車
-				store.set(
-					searchTrainOptionsAtom,
-					data.trains.map(({ number, type, startAt, endAt }) => ({ number, type, startAt, endAt })),
-				);
+				updateSearchTrainOptions();
 				break;
 			}
 			case 'calcPositionResult': {
 				calculationPending = false;
 				// 毎フレーム届く最小限の情報に、変化しない情報を合わせて元の列車オブジェクトに戻す
 				const trains = data.data.map((train) => ({ ...trainDetails.get(train.number), ...train }));
-				latest = { trains };
-				const payload = { trains, stoppedTrainIndicesByStation: data.stoppedTrainIndicesByStation, sec: data.sec };
-				if (store.get(activeTrainAtom)) {
-					// ポップアップ(React)・列車の描画・地図の追従を同じタスク内で反映する。
-					// 別々のフレームに分かれると、追従中にポップアップが列車からずれて揺れて見える
-					flushSync(() => store.set(syncTrainsAtom, payload));
-					renderLayer();
-					followActiveTrain();
-				} else {
-					store.set(syncTrainsAtom, payload);
-					renderLayer();
-				}
+				latest = { trains, sec: data.sec };
+				syncVisibleTrains();
+				renderLayer();
+				followActiveTrain();
 				break;
 			}
 		}

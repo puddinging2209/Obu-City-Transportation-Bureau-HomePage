@@ -2,7 +2,7 @@ import { dia as readDia } from './readOud.js';
 import formatStops from './formatStops.js';
 import { id } from './Station.js';
 import { adjustTime } from './Time.js';
-import { terminal, typeName } from './Train.js';
+import { isOutOfService, terminal, typeName } from './Train.js';
 
 import nodes from '../data/nodes.json';
 
@@ -103,6 +103,7 @@ async function buildSameLineIndex(fromsta, tosta) {
 		if (!train) continue;
 		const data = train.timetable._data;
 		if (data[from]?.stopType !== 1 || data[to]?.stopType !== 1) continue;
+		if (isOutOfService(typeName(train, dia, fromsta))) continue;
 
 		const arr = adjustTime(data[to].arrival ?? data[to].departure);
 		const dep = adjustTime(data[from].departure ?? data[from].arrival);
@@ -158,6 +159,7 @@ async function buildThroughIndex(fromsta, tosta) {
 		const to = toTrain.direction === 0 ? t : toStations.length - 1 - t;
 		const toData = toTrain.timetable._data;
 		if (fromData[from].stopType !== 1 || toData[to]?.stopType !== 1) continue;
+		if (isOutOfService(typeName(fromTrain, fromDia, fromsta))) continue;
 
 		const arr = adjustTime(toData[to].arrival ?? toData[to].departure);
 		const dep = adjustTime(fromData[from].departure ?? fromData[from].arrival);

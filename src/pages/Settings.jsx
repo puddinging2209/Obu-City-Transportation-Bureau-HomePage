@@ -91,6 +91,13 @@ function Settings() {
 								onChange={(e) => setSettings({ ...settings, general: { ...settings.general, showSeconds: e.target.checked } })}
 							/>
 						</Stack>
+						<Stack direction='row' justifyContent='space-between' alignItems='center' nowrap>
+							回送列車を表示する
+							<Checkbox
+								checked={settings.general.showOutOfServices}
+								onChange={(e) => setSettings({ ...settings, general: { ...settings.general, showOutOfServices: e.target.checked } })}
+							/>
+						</Stack>
 					</CardContent>
 				</Card>
 			</TabPanel>
@@ -152,7 +159,7 @@ function Settings() {
 									</Select>
 								</Stack>
 							</>
-							: <Typography>称号がまだありません</Typography>}
+						:	<Typography>称号がまだありません</Typography>}
 					</CardContent>
 				</Card>
 			</TabPanel>

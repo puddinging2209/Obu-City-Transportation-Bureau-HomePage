@@ -45,8 +45,10 @@ function TimeTable() {
 	const [isShowDialog, setIsShowDialog] = React.useState(false);
 
 	const theme = useTheme();
+	const settings = useAtomValue(settingsAtom);
+	const showOutOfServices = settings.general.showOutOfServices;
 	const typeColorMode =
-		theme.palette.mode === 'dark' && useAtomValue(settingsAtom).general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
+		theme.palette.mode === 'dark' && settings.general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
 
 	const directionOptions = React.useMemo(() => getDirections(station), [station]);
 
@@ -70,16 +72,16 @@ function TimeTable() {
 			setDirection(desiredDirection);
 		}
 		setLoading(true);
-		getDeparture(station, directionOptions[desiredDirection]).then((deps) => {
+		getDeparture(station, directionOptions[desiredDirection], showOutOfServices).then((deps) => {
 			setDepartures(divideDeps(deps));
 			setLoading(false);
 		});
-	}, [station]);
+	}, [station, showOutOfServices]);
 
 	React.useEffect(() => {
 		if (station && directionOptions[direction]) {
 			setLoading(true);
-			getDeparture(station, directionOptions[direction])
+			getDeparture(station, directionOptions[direction], showOutOfServices)
 				.then((deps) => setDepartures(divideDeps(deps)))
 				.catch(() => {
 					setDepartures([]);
@@ -87,7 +89,7 @@ function TimeTable() {
 				})
 				.finally(() => setLoading(false));
 		}
-	}, [direction]);
+	}, [direction, showOutOfServices]);
 
 	const { terminalLabels, terminalEntries, containedTypes } = React.useMemo(() => {
 		const terminalCounts = {};

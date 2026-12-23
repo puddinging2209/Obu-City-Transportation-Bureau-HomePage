@@ -1,5 +1,9 @@
 import { id, label } from './Station.js';
 
+export function isOutOfService(type) {
+	return type === '回送';
+}
+
 export function terminal(train, diagram) {
 	const station_list = diagram.railway.stations.map((sta) => id(sta.name));
 
