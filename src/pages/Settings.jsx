@@ -110,13 +110,18 @@ function Settings() {
 								<ToggleButton value='30'>30fps</ToggleButton>
 							</ToggleButtonGroup>
 						</Stack>
-					</CardContent>
-					<CardContent>
 						<Stack direction='row' justifyContent='space-between' alignItems='center' nowrap>
 							3D表示
 							<Checkbox
 								checked={settings.map.show3d}
 								onChange={(e, v) => setSettings({ ...settings, map: { ...settings.map, show3d: e.target.checked } })}
+							/>
+						</Stack>
+						<Stack direction='row' justifyContent='space-between' alignItems='center' nowrap>
+							列車情報に通過駅を表示
+							<Checkbox
+								checked={settings.map.showPassStation}
+								onChange={(e, v) => setSettings({ ...settings, map: { ...settings.map, showPassStation: e.target.checked } })}
 							/>
 						</Stack>
 					</CardContent>
