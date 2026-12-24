@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { Box } from '@mui/material';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 const Layout = React.lazy(() => import('./components/Layout.jsx'));
@@ -11,6 +12,7 @@ const Position = React.lazy(() => import('./pages/Position.jsx'));
 const RouteMap = React.lazy(() => import('./pages/RouteMap.jsx'));
 const TimeTable = React.lazy(() => import('./pages/TimeTable.jsx'));
 const Transfer = React.lazy(() => import('./pages/Transfer.jsx'));
+const Unyo = React.lazy(() => import('./pages/Unyo.jsx'));
 const Settings = React.lazy(() => import('./pages/Settings.jsx'));
 const TrainMap = React.lazy(() => import('./pages/TrainMap.jsx'));
 const PassengerRegulations = React.lazy(() => import('./pages/PassengerRegulations.jsx'));
@@ -18,7 +20,7 @@ const StationQuiz = React.lazy(() => import('./pages/StationQuiz.jsx'));
 
 function App() {
 	return (
-		<div style={{ paddingBottom: { xs: '50px', md: '0px' } }}>
+		<Box sx={{ paddingBottom: { xs: '50px', md: '0px' } }}>
 			<HashRouter>
 				<Routes>
 					<Route element={<Layout />}>
@@ -30,6 +32,7 @@ function App() {
 						<Route path='/position' element={<Position />}></Route>
 						<Route path='/log' element={<Log />}></Route>
 						<Route path='/map' element={<TrainMap />}></Route>
+						<Route path='/unyo' element={<Unyo />}></Route>
 						<Route path='/news' element={<NewsList />}></Route>
 						<Route path='/about' element={<About />}></Route>
 						<Route path='/passenger-regulations' element={<PassengerRegulations />}></Route>
@@ -38,7 +41,7 @@ function App() {
 					</Route>
 				</Routes>
 			</HashRouter>
-		</div>
+		</Box>
 	);
 }
 

@@ -1,6 +1,7 @@
 import { dia, resolveRosen } from './readOud.js';
 import { id, name } from './Station.js';
 import { adjustTime } from './Time.js';
+import { terminal, typeName } from './Train.js';
 
 import linesData from '../data/lines.json';
 import nodes from '../data/nodes.json';
@@ -282,12 +283,65 @@ async function searchOuter(train, first, last, line, baseDiagram, checked = [], 
 }
 
 /**
+ * 列車番号から列車とダイヤを検索する
+ * @param {string|number} trainNumber 列車番号
+ * @returns {Promise<{line: string, diagram: object, train: object}|null>}
+ */
+async function findTrainByNumber(trainNumber) {
+	const number = String(trainNumber);
+	for (const line of Object.keys(numberList)) {
+		if (!numberList[line]?.includes(number)) continue;
+
+		const diagram = await dia(line);
+		const train = diagram.railway.diagrams[0].trains.flat().find((candidate) => String(candidate.number) === number);
+		if (train) return { line, diagram, train };
+	}
+	return null;
+}
+
+/**
+ * 列車番号から停車駅を含まない列車情報を返す
+ * @param {string|number} trainNumber 列車番号
+ * @returns {Promise<{number: string|number, name: string, count: string|number, typeName: string, terminal: string}|null>}
+ */
+export async function searchTrainInfoByNumber(trainNumber) {
+	const result = await findTrainByNumber(trainNumber);
+	if (!result) return null;
+
+	return {
+		number: result.train.number,
+		name: result.train.name,
+		count: result.train.count,
+		typeName: typeName(result.train, result.diagram),
+		terminal: terminal(result.train, result.diagram),
+	};
+}
+
+/**
+ * 列車番号から列車情報と路線外を含めた停車駅リストを返す
+ * @param {string|number} trainNumber 列車番号
+ * @returns {Promise<{number: string|number, name: string, count: string|number, typeName: string, terminal: string, stops: Array<Object>}|null>}
+ */
+export async function searchTrainByNumber(trainNumber) {
+	const result = await findTrainByNumber(trainNumber);
+	if (!result) return null;
+
+	return {
+		number: result.train.number,
+		name: result.train.name,
+		count: result.train.count,
+		typeName: typeName(result.train, result.diagram),
+		terminal: terminal(result.train, result.diagram),
+		stops: await formatStops(result.line, result.train),
+	};
+}
+
+/**
  * 路線外を含めた停車駅リストを返す
  * @param {string} line 路線のコード
  * @param {object} train 列車オブジェクト
  * @returns {Promise<Array<{name: string, stopType: string, arr: string|null, dep: string|null}>>} 停車駅ごとの情報の配列
  */
-
 export default async function formatStops(line, train) {
 	const cacheKey = getFormatStopsCacheKey(line, train);
 	if (formatStopsCache.has(cacheKey)) {

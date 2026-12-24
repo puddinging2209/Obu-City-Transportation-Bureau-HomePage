@@ -3,6 +3,22 @@ let oudManifest = null;
 
 const BASE = import.meta.env.BASE_URL;
 
+async function fetchJson(url, allowMissing = false) {
+	let res;
+	try {
+		res = await fetch(url);
+	} catch (cause) {
+		throw new Error(`Network request failed while loading "${url}".`, { cause });
+	}
+
+	if (!res.ok) {
+		if (allowMissing) return false;
+		throw new Error(`Failed to load "${url}" (HTTP ${res.status} ${res.statusText}).`);
+	}
+
+	return res.json();
+}
+
 /**
  * manifest を一度だけ読み込む
  * @return {Promise<Object|false>} manifestオブジェクト、またはdev環境ではfalse
@@ -10,16 +26,8 @@ const BASE = import.meta.env.BASE_URL;
 async function loadManifest() {
 	if (oudManifest !== null) return oudManifest;
 
-	try {
-		// cache: 'no-store' を削除（キャッシュ制御は SW 側に任せる）
-		const res = await fetch(`${BASE}oud/manifest.json`);
-
-		if (!res.ok) throw new Error();
-		oudManifest = await res.json();
-	} catch {
-		oudManifest = false; // dev環境
-	}
-
+	// cache: 'no-store' を削除（キャッシュ制御は SW 側に任せる）
+	oudManifest = await fetchJson(`${BASE}oud/manifest.json`, true);
 	return oudManifest;
 }
 
@@ -34,11 +42,9 @@ export async function fetchOud(code) {
 	if (manifest && manifest.files?.[code]) {
 		const hash = manifest.files[code].hash;
 		// ./ ではなく ${BASE} を使用して URL 崩れを防ぐ
-		const res = await fetch(`${BASE}oud/${code}.json?h=${hash}`);
-		return await res.json();
+		return fetchJson(`${BASE}oud/${code}.json?h=${hash}`);
 	}
 
 	// dev fallback
-	const res = await fetch(`${BASE}oud/${code}.json`);
-	return await res.json();
+	return fetchJson(`${BASE}oud/${code}.json`);
 }
