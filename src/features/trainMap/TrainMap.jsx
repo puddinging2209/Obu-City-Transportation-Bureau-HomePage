@@ -15,6 +15,7 @@ import { BottomSheet } from './components/BottomSheet';
 import { LayersControl } from './components/LayersControl';
 import { LoginButton } from './components/LoginButton';
 import { TimeControl } from './components/TimeControl';
+import { TimeIndicator } from './components/TimeIndicator';
 import TrainPopup from './components/TrainPopup';
 import { TrainSearch } from './components/TrainSearch';
 import { layers, layersEnabledAtom, updateLayerEnabledAtom } from './states/layers';
@@ -164,7 +165,7 @@ function TrainMapContent({ mapTheme }) {
 	}
 
 	return (
-		<Box ref={containerRef} sx={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>
+		<Box ref={containerRef} sx={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', overscrollBehavior: 'none' }}>
 			{isLoading ?
 				<Box
 					sx={{
@@ -183,35 +184,50 @@ function TrainMapContent({ mapTheme }) {
 					<CircularProgress></CircularProgress>
 				</Box>
 			:	<></>}
-			<Map
-				key={mapTheme}
-				ref={mapHandle}
-				initialViewState={{
-					latitude: 35.008614536,
-					longitude: 136.9621485834,
-					zoom: 10,
-				}}
-				attributionControl={false}
-				touchZoomRotate={!isLoading}
-				dragPan={!isLoading}
-				scrollZoom={!isLoading}
-				mapStyle={
-					mapTheme === 'dark' ?
-						'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-					:	'https://tile.openstreetmap.jp/styles/maptiler-basic-ja/style.json'
+			{/* 地図(列車の deck.gl キャンバス・コントロール・ポップアップを含む)を 1 つの重なり順にまとめ、
+			    ログインボタンなど地図の外の要素が必ず列車より手前に出るようにする */}
+			<style>{`
+				/*
+				 * 列車レイヤー(deck.gl の MapboxOverlay)は、著作権表示と同じ左上のコントロール領域に入っていて、
+				 * 後から追加されるので著作権表示より手前に描かれてしまう。この領域のコントロールを列車より手前へ出す。
+				 * (ズームボタンなど他の領域は、もともと左上より後ろに並ぶので列車より手前になる)
+				 */
+				.maplibregl-ctrl-top-left .maplibregl-ctrl {
+					position: relative;
+					z-index: 1;
 				}
-				onMouseDown={startPointerInteraction}
-				onMouseMove={updatePointerInteraction}
-				onMouseUp={endPointerInteraction}
-				onMouseLeave={endPointerInteraction}
-				onTouchStart={startPointerInteraction}
-				onTouchMove={updatePointerInteraction}
-				onTouchEnd={endPointerInteraction}
-				onDragStart={() => setIsTracking(false)}
-			>
-				<TrainTracker />
-				<TrainPopup />
-			</Map>
+			`}</style>
+			<Box sx={{ position: 'absolute', inset: 0, zIndex: 0, isolation: 'isolate' }}>
+				<Map
+					key={mapTheme}
+					ref={mapHandle}
+					initialViewState={{
+						latitude: 35.008614536,
+						longitude: 136.9621485834,
+						zoom: 10,
+					}}
+					attributionControl={false}
+					touchZoomRotate={!isLoading}
+					dragPan={!isLoading}
+					scrollZoom={!isLoading}
+					mapStyle={
+						mapTheme === 'dark' ?
+							'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+						:	'https://tile.openstreetmap.jp/styles/maptiler-basic-ja/style.json'
+					}
+					onMouseDown={startPointerInteraction}
+					onMouseMove={updatePointerInteraction}
+					onMouseUp={endPointerInteraction}
+					onMouseLeave={endPointerInteraction}
+					onTouchStart={startPointerInteraction}
+					onTouchMove={updatePointerInteraction}
+					onTouchEnd={endPointerInteraction}
+					onDragStart={() => setIsTracking(false)}
+				>
+					<TrainTracker />
+					<TrainPopup />
+				</Map>
+			</Box>
 			{showTrainSearch && <TrainSearch />}
 			<Stack
 				sx={{
@@ -258,6 +274,7 @@ function TrainMapContent({ mapTheme }) {
 					:	<MenuIcon />}
 				</Fab>
 			</Stack>
+			{layersEnabled.trains && <TimeIndicator></TimeIndicator>}
 			<BottomSheet></BottomSheet>
 			<LoginButton></LoginButton>
 		</Box>

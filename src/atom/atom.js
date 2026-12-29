@@ -25,6 +25,7 @@ export const settingsAtom = atom(
 		map: {
 			updateFramerate: 0,
 			show3d: true,
+			showPassStation: true,
 		},
 		title: {
 			showTitle: false,

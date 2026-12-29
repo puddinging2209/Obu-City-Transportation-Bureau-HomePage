@@ -3,6 +3,7 @@ import lineShapeData from '../../data/lineShape.json';
 import routesData from '../../data/routes.json';
 import stationsData from '../../data/stations.json';
 import typesData from '../../data/types.json';
+import { easedFraction } from './trainEasing';
 
 const typeExceptions = {
 	'普通 ': '普通',
@@ -370,28 +371,6 @@ function calcCars(path, centerD, hint, leftOffset) {
 // ===================================================================
 // 駅間の加減速
 // ===================================================================
-const ACCEL_SEC = 30; // 発車時の加速・到着時の減速にかける時間(秒)の上限
-
-/**
- * 停車駅〜停車駅の所要時間 T の間に、時刻 t までに進んだ距離の割合(0〜1)。
- * 加速(ACCEL_SEC) → 巡航 → 減速(ACCEL_SEC) の台形速度カーブ
- */
-function easedFraction(t, T) {
-	const clamped = Math.min(Math.max(t, 0), T);
-	const ta = Math.min(ACCEL_SEC, T * 0.4);
-	const total = T - ta; // 最高速度 1 としたときの総移動量
-	let pos;
-	if (clamped < ta) {
-		pos = (clamped * clamped) / (2 * ta);
-	} else if (clamped <= T - ta) {
-		pos = ta / 2 + (clamped - ta);
-	} else {
-		const u = T - clamped;
-		pos = total - (u * u) / (2 * ta);
-	}
-	return pos / total;
-}
-
 // 途中駅でこの時間以上停車する列車は、通過列車を待っている(通過待ち)とみなして退避させる
 const PASS_WAIT_DWELL_SEC = 120;
 
@@ -433,21 +412,46 @@ function locateDwell(routes, index) {
 	return segment ? { segment, rate: 0 } : null;
 }
 
-/** 距離 pos(区間先頭からの累積)に対応する route 片と、その中での割合 */
+/**
+ * 距離 pos(区間先頭からの累積, m)に対応する route 片と、その中での割合。
+ * 距離は路線形状から求めたメートルで測る。routes の length や形状の rate は
+ * 緯度経度をそのまま使った値で、東西と南北で 1 度あたりの実距離が違うため、速度が方角で変わってしまう
+ */
 function pickPiece(pieces, pos) {
-	for (const { piece, start } of pieces) {
-		if (pos <= start + piece.length) {
-			return { segment: piece, rate: piece.length === 0 ? 0 : (pos - start) / piece.length };
+	for (const { piece, start, len } of pieces) {
+		if (pos <= start + len) {
+			return { segment: piece, rate: len === 0 ? 0 : (pos - start) / len };
 		}
 	}
 	return null;
+}
+
+/** routes の片 piece のメートル長。path に無い片は null */
+function pieceMeters(path, piece) {
+	return path.byPiece.get(piece)?.len ?? null;
+}
+
+/** routes[m] の片を (piece, start, len) の列に並べる。distance は累積長。作れなければ null */
+function collectPieces(path, routes, from, to) {
+	const pieces = [];
+	let distance = 0;
+	for (let m = from; m < to; m++) {
+		if (!routes[m]) return null;
+		for (const piece of routes[m]) {
+			const len = pieceMeters(path, piece);
+			if (len == null) return null;
+			pieces.push({ piece, start: distance, len });
+			distance += len;
+		}
+	}
+	return { pieces, distance };
 }
 
 /**
  * 移動中の位置。前後の「停車駅」までの区間全体に加減速をかける(通過駅では減速しない)。
  * k は出発駅の添字
  */
-function locateMoving(timed, routes, k, sec) {
+function locateMoving(timed, routes, path, k, sec) {
 	if (!timed[k + 1]) return null;
 	let j0 = k;
 	while (j0 > 0 && timed[j0].stopType === 'pass') j0--;
@@ -456,15 +460,9 @@ function locateMoving(timed, routes, k, sec) {
 	const t0 = timed[j0].dep ?? timed[j0].arr;
 	const T = (timed[j1].arr ?? timed[j1].dep) - t0;
 
-	const pieces = [];
-	let distance = 0;
-	for (let m = j0; m < j1; m++) {
-		if (!routes[m]) return null;
-		for (const piece of routes[m]) {
-			pieces.push({ piece, start: distance });
-			distance += piece.length;
-		}
-	}
+	const collected = collectPieces(path, routes, j0, j1);
+	if (!collected) return null;
+	const { pieces, distance } = collected;
 	if (!(distance > 0)) return null;
 
 	if (T > 0) {
@@ -475,13 +473,9 @@ function locateMoving(timed, routes, k, sec) {
 	// 時刻が不正な場合は直前の駅間だけを等速で動かす
 	const period = timed[k + 1].arr - timed[k].dep;
 	if (!routes[k] || !(period > 0)) return null;
-	const segmentPieces = [];
-	let sum = 0;
-	for (const piece of routes[k]) {
-		segmentPieces.push({ piece, start: sum });
-		sum += piece.length;
-	}
-	return pickPiece(segmentPieces, sum * ((sec - timed[k].dep) / period));
+	const segment = collectPieces(path, routes, k, k + 1);
+	if (!segment) return null;
+	return pickPiece(segment.pieces, segment.distance * ((sec - timed[k].dep) / period));
 }
 
 /**
@@ -512,18 +506,16 @@ function calcTrainPosition(train, sec) {
 	const timed = getTimedStops(train);
 
 	const state = resolveState(timed, sec);
-	const located = state.kind === 'dwell' ? locateDwell(routes, state.index) : locateMoving(timed, routes, state.index, sec);
+	const path = getRoutePath(routeReference, routes);
+	if (!path) return null;
+	const located = state.kind === 'dwell' ? locateDwell(routes, state.index) : locateMoving(timed, routes, path, state.index, sec);
 	if (!located) return null;
 
-	const path = getRoutePath(routeReference, routes);
-	const entry = path?.byPiece.get(located.segment);
+	const entry = path.byPiece.get(located.segment);
 	if (!entry) return null;
 
-	const { segment, rate } = located;
-	// lineRate が 1 だとなぜか消える
-	const lineRate = Math.min((segment.to - segment.from) * rate + segment.from, 0.999999999999999);
-	const centerM = rateToMeters(entry.geo, lineRate);
-	let centerD = entry.start + Math.min(Math.abs(centerM - entry.mFrom), entry.len);
+	// 片の中の位置も、rate ではなくメートルで進める(速度が方角で変わらないように)
+	let centerD = entry.start + entry.len * Math.min(Math.max(located.rate, 0), 1);
 	let piece = entry;
 
 	// 折り返す駅に停車している間は、到着したときの向きのまま停車する(発車で向きが変わる)。

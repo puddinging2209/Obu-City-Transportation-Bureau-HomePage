@@ -1,159 +1,364 @@
-import { Box, Grid, Stack, Typography } from '@mui/material';
-import { useAtomValue } from 'jotai';
+import { Box, Link, Stack, Typography, useTheme } from '@mui/material';
+import { useAtomValue, useSetAtom } from 'jotai';
+import React from 'react';
 import { settingsAtom } from '../../../atom/atom.js';
 import linesData from '../../../data/lines.json';
 import routesData from '../../../data/routes.json';
 import typesData from '../../../data/types.json';
 import { name } from '../../../utils/Station';
 import { toTimeString as getTime, toTime } from '../../../utils/Time';
+import { setSecondAtom, simulationTimeGetterAtom } from '../states/time';
+import { easedFraction } from '../trainEasing';
+
+// 線の長さ(px)。通過駅がないときは停車駅どうしを 96、あるときは停車駅と隣の通過駅の間を 48、通過駅どうしの間を 24 にする
+const NO_PASS_HEIGHT = 96;
+const END_SECTION_HEIGHT = 48;
+const PASS_SECTION_HEIGHT = 24;
+const DEFAULT_UPDATE_FPS = 60; // TrainMap.jsx と同じ
+const FRAME_TOLERANCE_MS = 2; // TrainMap.jsx と同じ
+// 列車位置の逆三角形は地図の三角形表示(layers/trains.js)と同じ ./icons/triangle.svg を使う。
+// 100×100 の区画が横に種別順、縦に[ライト用, ダーク用]で並ぶ。三角形は上向きなので 180 度回して使う
+const ICON_URL = './icons/triangle.svg';
+const ICON_CELL_PX = 100;
+const ICON_COLUMNS = 12;
+const MARKER_SIZE_PX = 28; // 区画 1 つぶんの表示サイズ
+
+/**
+ * 停車駅ごとのブロック(停車駅〜次の停車駅。間の通過駅を含む)に分ける。
+ * 距離は routes の区間(時刻のある駅どうしの間)の長さを足して求める
+ */
+function buildBlocks(train, route, showPassStation) {
+	const rows = train.stops.map((stop, index) => ({ ...stop, index }));
+	// route の添字は「時刻のある駅」の並びに対応する
+	let timedCount = 0;
+	for (const row of rows) {
+		row.timedIndex = row.arr != null || row.dep != null ? timedCount++ : -1;
+	}
+
+	const anchors = [];
+	rows.forEach((row, i) => {
+		if (row.stopType === 'stop' || i === 0 || i === rows.length - 1) anchors.push(i);
+	});
+
+	const blocks = [];
+	for (let a = 0; a < anchors.length - 1; a++) {
+		const from = rows[anchors[a]];
+		const to = rows[anchors[a + 1]];
+		const passes = showPassStation ? rows.slice(anchors[a] + 1, anchors[a + 1]) : [];
+		const length =
+			from.timedIndex >= 0 && to.timedIndex >= 0 ?
+				route
+					.slice(from.timedIndex, to.timedIndex)
+					.flat()
+					.reduce((p, c) => p + c.length, 0)
+			:	0;
+		const depT = from.dep ?? from.arr;
+		const arrT = to.arr ?? to.dep;
+		const duration = arrT - depT;
+		blocks.push({ from, to, passes, length, duration, depT, arrT });
+	}
+	return { rows, blocks, lastRow: rows[anchors.at(-1)] };
+}
+
+/** 現在時刻 sec に対する列車の位置。停車中は駅の行、移動中はブロックと進み具合(0〜1)。通過駅との位置関係は考えない */
+function locateMarker(rows, blocks, lastRow, sec) {
+	const t = sec < 10800 ? sec + 86400 : sec;
+	// 走行時間帯(始発駅の出発〜終着駅の到着)以外は出さない
+	const startT = rows[0].dep ?? rows[0].arr;
+	const endT = lastRow.arr ?? lastRow.dep;
+	if (t < startT || t > endT) return { row: null, block: null, fraction: 0 };
+	for (let b = 0; b < blocks.length; b++) {
+		const block = blocks[b];
+		if (t < block.depT) return { row: block.from.index, block: null, fraction: 0 };
+		if (t < block.arrT) {
+			const span = block.arrT - block.depT;
+			// 実際の列車と同じ加減速カーブで進める(trainMapWorker.js と共通)
+			const fraction = span > 0 ? easedFraction(t - block.depT, span) : 0;
+			return { row: null, block: b, fraction: Math.round(Math.min(Math.max(fraction, 0), 1) * 10000) / 10000 };
+		}
+	}
+	return { row: lastRow.index, block: null, fraction: 0 };
+}
+
+/** 列車位置。更新頻度は地図の列車表示と同じ updateFramerate */
+function useTrainMarker(rows, blocks, lastRow) {
+	const getSimulationTime = useAtomValue(simulationTimeGetterAtom);
+	const { updateFramerate } = useAtomValue(settingsAtom).map;
+	const updateFps = Number(updateFramerate);
+	const frameIntervalMs = 1000 / (updateFps > 0 ? updateFps : DEFAULT_UPDATE_FPS);
+	const [marker, setMarker] = React.useState(() => locateMarker(rows, blocks, lastRow, getSimulationTime()));
+
+	React.useEffect(() => {
+		let id;
+		let latestUpdatedAt = 0;
+		const tick = (now) => {
+			if (now - latestUpdatedAt >= frameIntervalMs - FRAME_TOLERANCE_MS) {
+				const next = locateMarker(rows, blocks, lastRow, getSimulationTime());
+				setMarker((prev) => (prev.row === next.row && prev.block === next.block && prev.fraction === next.fraction ? prev : next));
+				latestUpdatedAt = now;
+			}
+			id = requestAnimationFrame(tick);
+		};
+		id = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(id);
+	}, [rows, blocks, lastRow, getSimulationTime, frameIntervalMs]);
+
+	return marker;
+}
+
+function TimeLink({ sec, onSelect }) {
+	return (
+		<Link
+			component='button'
+			type='button'
+			color='text.primary'
+			underline='always'
+			onClick={() => onSelect(sec)}
+			sx={{ textAlign: 'left' }}
+		>
+			{getTime(sec)}
+		</Link>
+	);
+}
+
+/** 列車位置を示す逆三角形(区画の中心が三角形の高さのほぼ中央) */
+function MarkerTriangle({ icon }) {
+	const size = MARKER_SIZE_PX;
+	return (
+		<Box
+			sx={{
+				width: `${size}px`,
+				height: `${size}px`,
+				backgroundImage: `url(${ICON_URL})`,
+				backgroundRepeat: 'no-repeat',
+				backgroundSize: `${size * ICON_COLUMNS}px ${size * 2}px`,
+				backgroundPosition: `${-icon.index * size}px ${-icon.row * size}px`,
+				transform: 'rotate(180deg)',
+				// 区画の境目に隣の段の縁取りが 1px 未満の線として染み出すので、上下の端を少しだけ切る
+				clipPath: 'inset(0.5% 0)',
+			}}
+		/>
+	);
+}
+
+/** MarkerTriangle の中心(高さの半分)が (left 50%, top) に来るようにする外枠 */
+function MarkerAnchor({ top, icon }) {
+	return (
+		<Box
+			sx={{
+				position: 'absolute',
+				left: '50%',
+				top,
+				transform: 'translate(-50%, -50%)',
+				zIndex: 2,
+				pointerEvents: 'none',
+			}}
+		>
+			<MarkerTriangle icon={icon} />
+		</Box>
+	);
+}
+
+/** 駅の 1 行。高さ 0 で、前後の線の継ぎ目の位置に重ねて表示する */
+const StationRow = React.memo(function StationRow({ row, columns, onSelect, hasMarker, markerIcon, isDark }) {
+	const isPass = row.stopType !== 'stop';
+	return (
+		<Box
+			sx={{
+				display: 'grid',
+				gridTemplateColumns: columns,
+				columnGap: '6px',
+				height: '0px',
+				alignContent: 'center',
+				// 高さ 0 の行は下の線の区間に重なるので、手前に出してリンクを押せるようにする
+				position: 'relative',
+				zIndex: 1,
+			}}
+		>
+			<Stack direction='column' sx={{ alignItems: 'flex-start' }}>
+				{isPass ?
+					null // 通過駅の時刻は表示しない
+				:	<>
+						{row.arr != null && <TimeLink sec={row.arr} onSelect={onSelect} />}
+						{row.dep != null && <TimeLink sec={row.dep} onSelect={onSelect} />}
+					</>
+				}
+			</Stack>
+			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+				<Box sx={{ position: 'relative', display: 'flex', zIndex: 1 }}>
+					{isPass ?
+						<Typography
+							component='span'
+							sx={{ fontSize: '11px', lineHeight: 1, color: 'text.secondary', bgcolor: 'background.default', px: '1px' }}
+						>
+							レ
+						</Typography>
+					:	<Box
+							sx={{
+								width: '16px',
+								aspectRatio: '1/1',
+								borderRadius: '100%',
+								// ダークモードでは白黒を反転する
+								background: isDark ? 'black' : 'white',
+								outline: `solid 2px ${isDark ? 'white' : 'black'}`,
+							}}
+						/>
+					}
+					{hasMarker && (
+						// 停車中は三角形の中心を駅の中心に合わせる
+						<MarkerAnchor top='50%' icon={markerIcon} />
+					)}
+				</Box>
+			</Box>
+			<Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+				<Typography
+					textAlign='left'
+					sx={isPass ? { fontSize: '11px', color: 'text.secondary', lineHeight: 1.2 } : undefined}
+				>
+					{name(row.id)}
+				</Typography>
+			</Box>
+		</Box>
+	);
+});
+
+/** 所要時間(例: 1時間15分) */
+function formatDuration(sec, showSeconds) {
+	const t = toTime(sec);
+	return `${t.h > 0 ? `${t.h}時間` : ''}${t.m > 0 ? `${t.m}分` : ''}${showSeconds && t.s > 0 ? `${t.s}秒` : ''}`;
+}
+
+/** 停車駅から次の停車駅まで(通過駅を含む)。線の色は 1 区間ごとに、走っている路線の色 */
+const TrainBlock = React.memo(function TrainBlock({ block, columns, showSeconds, onSelect, markerFraction, markerOnFrom, markerIcon, isDark }) {
+	const { from, to, passes, length, duration } = block;
+	const rowsAfter = [...passes, to];
+	const sectionCount = rowsAfter.length;
+	const sectionHeights = rowsAfter.map((_, j) =>
+		sectionCount === 1 ? NO_PASS_HEIGHT
+		: j === 0 || j === sectionCount - 1 ? END_SECTION_HEIGHT
+		: PASS_SECTION_HEIGHT,
+	);
+	const totalHeight = sectionHeights.reduce((p, c) => p + c, 0);
+	const speed = duration > 0 ? ((length / 1000 / duration) * 3600).toFixed(2) : null;
+
+	return (
+		<Box>
+			<StationRow row={from} columns={columns} onSelect={onSelect} hasMarker={markerOnFrom} markerIcon={markerIcon} isDark={isDark} />
+			<Box sx={{ position: 'relative' }}>
+				{rowsAfter.map((next, j) => (
+					<React.Fragment key={next.index}>
+						<Box
+							sx={{
+								display: 'grid',
+								gridTemplateColumns: columns,
+								columnGap: '6px',
+								height: `${sectionHeights[j]}px`,
+							}}
+						>
+							<Box />
+							<Box sx={{ display: 'flex', justifyContent: 'center' }}>
+								<Box sx={{ width: '8px', height: '100%', background: linesData[next.lineName]?.color ?? '#999999' }} />
+							</Box>
+							<Box />
+						</Box>
+						{j < rowsAfter.length - 1 && <StationRow row={next} columns={columns} onSelect={onSelect} hasMarker={false} markerIcon={markerIcon} isDark={isDark} />}
+					</React.Fragment>
+				))}
+
+				{/* 所要時間(時刻側)・距離と速度(右端)・列車位置 */}
+				<Box
+					sx={{
+						position: 'absolute',
+						inset: 0,
+						display: 'grid',
+						gridTemplateColumns: columns,
+						columnGap: '6px',
+						pointerEvents: 'none',
+					}}
+				>
+					<Box />
+					<Box sx={{ position: 'relative' }}>
+						{markerFraction != null && (
+							<MarkerAnchor top={`${markerFraction * totalHeight}px`} icon={markerIcon} />
+						)}
+					</Box>
+					<Box sx={{ position: 'relative' }}>
+						<Typography
+							sx={{
+								position: 'absolute',
+								right: '8px',
+								top: '50%',
+								transform: 'translateY(-50%)',
+								lineHeight: 1.3,
+								color: 'text.secondary',
+								textAlign: 'left',
+								whiteSpace: 'nowrap',
+							}}
+						>
+							{(length / 1000).toFixed(2)}km
+							<br />
+							{duration > 0 ? formatDuration(duration, showSeconds) : ''}
+							<br />
+							{speed != null ? `${speed}km/h` : ''}
+						</Typography>
+					</Box>
+				</Box>
+			</Box>
+		</Box>
+	);
+});
 
 export function TrainInfo({ train }) {
-	const { showSeconds } = useAtomValue(settingsAtom).general;
+	const theme = useTheme();
+	const settings = useAtomValue(settingsAtom);
+	const { showSeconds, changeTypeColorInDarkToLight } = settings.general;
+	const showPassStation = settings.map?.showPassStation ?? true;
+	const setSecond = useSetAtom(setSecondAtom);
+	// 時刻をクリックしたら、その時刻へシミュレーション時間を移す
+	const onSelect = React.useCallback((sec) => setSecond(sec), [setSecond]);
 
 	const route = routesData.routes[routesData.trains[train.number]];
 	const length = route.flat().reduce((p, c) => p + c.length, 0);
-	const stations = train.stops.map((s, i) => ({ ...s, index: i }));
-	const stops = stations.filter((s) => s.stopType === 'stop');
-	const consideredPassesCount = stops.map((s) => {
-		let count = 0;
-		for (let i = s.index + 1; i < stations.length; i++) {
-			if (stations[i].stopType === 'stop') return count;
-			if (stations[i].stopType === 'pass' && stations[i].arr != null && stations[i].dep != null) count++;
-		}
-		return count;
-	});
-
-	const scrollToDep = () => {
-		const el = document.getElementsByClassName('emphasized')[0];
-		if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-	};
+	const { rows, blocks, lastRow } = React.useMemo(() => buildBlocks(train, route, showPassStation), [train, route, showPassStation]);
+	const marker = useTrainMarker(rows, blocks, lastRow);
+	const stops = rows.filter((s) => s.stopType === 'stop');
+	// 地図の三角形表示と同じアイコン。種別は types.json の並び順、行はダークなら下段(layers/trains.js と同じ)
+	const isDark = theme.palette.mode === 'dark';
+	const typeColorMode = theme.palette.mode === 'dark' && changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
+	const typeIndex = Object.keys(typesData).indexOf(train.type);
+	const markerIcon = React.useMemo(() => ({ index: Math.max(typeIndex, 0), row: typeColorMode === 'dark' ? 1 : 0 }), [typeIndex, typeColorMode]);
+	const columns = `${showSeconds ? '4' : '3'}rem 24px 1fr`;
 
 	return (
 		<Stack>
 			<Stack alignItems='flex-start'>
 				<Typography>{train.number}</Typography>
 				<Typography variant='h6' textAlign='left'>
-					{typesData[train.type].name} {name(stations.at(-1).id)}行き
+					{typesData[train.type].name} {name(rows.at(-1).id)}行き
 				</Typography>
 				<Typography>
-					{(length / 1000).toFixed(2)}km {getTime(stations[0].dep)}発 → {getTime(stations.at(-1).arr)}着
+					{(length / 1000).toFixed(2)}km {getTime(rows[0].dep)}発 → {getTime(rows.at(-1).arr)}着
 				</Typography>
 				<Typography>
-					{stops.length - 1} / {stations.length - 1}駅停車 {((length / 1000 / (stations.at(-1).arr - stations[0].dep)) * 3600).toFixed(2)}
+					{stops.length - 1} / {rows.length - 1}駅停車 {((length / 1000 / (rows.at(-1).arr - rows[0].dep)) * 3600).toFixed(2)}
 					km/h
 				</Typography>
 			</Stack>
-			<Stack
-				sx={{
-					paddingBlock: '16px',
-				}}
-			>
-				{stops.map((s, i) => {
-					const gap = consideredPassesCount.reduce((p, c, index) => {
-						if (index < i) return p + c;
-						return p;
-					});
-					const segmentLength = route
-						.slice(i + gap, i + gap + consideredPassesCount[i] + 1)
-						?.flat()
-						.reduce?.((p, c) => p + c.length, 0);
-					const segmentDurationSec = stops[i + 1]?.arr - s.dep;
-					const segmentDuration = toTime(segmentDurationSec);
-
-					return (
-						<Box key={i}>
-							<Box
-								gridTemplateColumns={`${showSeconds ? '4' : '3'}rem 24px 1fr`}
-								gap='6px'
-								sx={{
-									display: 'grid',
-									height: '0px',
-									alignContent: 'center',
-								}}
-							>
-								<Stack direction='column'>
-									{s.arr ?
-										<Typography>{getTime(s.arr)}</Typography>
-										: <></>}
-									{s.dep ?
-										<Typography>{getTime(s.dep)}</Typography>
-										: <></>}
-								</Stack>
-								<Box
-									sx={{
-										display: 'flex',
-										justifyContent: 'center',
-										alignItems: 'center',
-									}}
-								>
-									<Box
-										sx={{
-											width: '16px',
-											aspectRatio: '1/1',
-											borderRadius: '100%',
-											background: 'white',
-											outline: 'solid 2px black',
-											zIndex: 1,
-										}}
-									></Box>
-								</Box>
-								<Box
-									sx={{
-										display: 'flex',
-										alignItems: 'center',
-									}}
-								>
-									<Typography textAlign='left'>{name(s.id)}</Typography>
-								</Box>
-							</Box>
-							{stops[i + 1] ?
-								<Grid
-									gridTemplateColumns={`${showSeconds ? '4' : '3'}rem 24px 1fr`}
-									gap='6px'
-									sx={{
-										display: 'grid',
-										height: '128px',
-									}}
-								>
-									<Box></Box>
-									<Box
-										sx={{
-											height: '100%',
-											display: 'flex',
-											justifyContent: 'center',
-										}}
-									>
-										<Box
-											sx={{
-												width: '8px',
-												height: '100%',
-												background: linesData[stops[i + 1].lineName]?.color ?? '#999999',
-											}}
-										/>
-									</Box>
-									<Box
-										sx={{
-											height: '100%',
-											display: 'flex',
-											flexDirection: 'column',
-											justifyContent: 'center',
-											alignItems: 'flex-start',
-										}}
-									>
-										<Typography>
-											{(segmentLength / 1000).toFixed(2)}km {segmentDuration.h > 0 && `${segmentDuration.h}時間`}
-											{segmentDuration.m > 0 && `${segmentDuration.m}分`}
-											{showSeconds && segmentDuration.s > 0 && `${segmentDuration.s}秒`}
-										</Typography>
-										<Typography>
-											{stops[i + 1].index - s.index - 1}駅 {((segmentLength / 1000 / segmentDurationSec) * 3600).toFixed(2)}km/h
-										</Typography>
-									</Box>
-								</Grid>
-								: <></>}
-						</Box>
-					);
-				})}
+			<Stack sx={{ paddingBlock: '16px' }}>
+				{blocks.map((block, i) => (
+					<TrainBlock
+						key={block.from.index}
+						block={block}
+						columns={columns}
+						showSeconds={showSeconds}
+						onSelect={onSelect}
+						markerFraction={marker.block === i ? marker.fraction : null}
+						markerOnFrom={marker.row === block.from.index}
+						markerIcon={markerIcon}
+						isDark={isDark}
+					/>
+				))}
+				<StationRow row={lastRow} columns={columns} onSelect={onSelect} hasMarker={marker.row === lastRow.index} markerIcon={markerIcon} isDark={isDark} />
 			</Stack>
 		</Stack>
 	);
