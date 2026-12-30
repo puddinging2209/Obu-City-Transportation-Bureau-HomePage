@@ -66,8 +66,8 @@ export default function TrainStopsDialog({ dep, line, isShowDialog, onClose, emp
 					<Box sx={{ borderBottom: `3px solid ${types[dep.typeName].color[typeColorMode]}` }}>
 						<Typography variant='h6' sx={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
 							{!dep.multilayer ?
-								`${dep.typeName}${dep.train.name.replace(dep.typeName, '')} ${dep.train.count != '' ? `${dep.train.count}号` : ''} ${label(dep.terminal)}行`
-							:	`${dep.typeName}${dep.train[multilayer].name.replace(dep.typeName, '')} ${dep.train[multilayer].count != '' ? `${dep.train[multilayer].count}号` : ''} ${label(dep.terminal)}行`
+								`${dep.typeName}${dep.train.name?.replace(dep.typeName, '')} ${dep.train.count != '' ? `${dep.train.count}号` : ''} ${label(dep.terminal ?? stops?.at(-1)?.id)}行`
+							:	`${dep.typeName}${dep.train[multilayer].name?.replace(dep.typeName, '')} ${dep.train[multilayer].count != '' ? `${dep.train[multilayer].count}号` : ''} ${label(dep.terminal)}行`
 							}
 						</Typography>
 						<Typography variant='body1' noWrap>

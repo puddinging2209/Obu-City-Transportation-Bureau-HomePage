@@ -314,6 +314,8 @@ export async function searchTrainInfoByNumber(trainNumber) {
 		count: result.train.count,
 		typeName: typeName(result.train, result.diagram),
 		terminal: terminal(result.train, result.diagram),
+		train: result.train,
+		line: result.line,
 	};
 }
 

@@ -35,6 +35,7 @@ function DepartureCard({ station, addButton = false, removeButton = false }) {
 		getDeparture(station, directionOptions[direction], showOutOfServices).then((deps) => {
 			setDepartures(deps);
 			setLoading(false);
+			console.log(deps[0]);
 		});
 	}, [direction, showOutOfServices]);
 

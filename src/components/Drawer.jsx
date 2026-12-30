@@ -70,6 +70,7 @@ function Drawer() {
 	const subListItems = [
 		{ name: '駅ログ！', icon: <PlaceIcon />, path: '/log' },
 		{ name: '地図', icon: <MapIcon />, path: '/map' },
+		{ name: '運用表', icon: <ArticleIcon />, path: '/unyo' },
 		{ name: 'お知らせ一覧', icon: <ArticleIcon />, path: '/news' },
 		{ name: '旅客営業規則', icon: <ArticleIcon />, path: '/passenger-regulations' },
 	];
