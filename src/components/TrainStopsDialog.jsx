@@ -40,7 +40,7 @@ export default function TrainStopsDialog({ dep, line, isShowDialog, onClose, emp
 
 	const l = line ?? React.useContext(LineContext);
 
-	const cars = getCars(dep.multilayer ? dep.train[multilayer].number : dep.train.number);
+	const cars = getCars(dep.multilayer ? dep.train[multilayer]?.number : dep?.train?.number);
 
 	if (!dep || !l) return null;
 
