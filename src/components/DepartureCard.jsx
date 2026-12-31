@@ -63,7 +63,7 @@ function DepartureCard({ station, addButton = false, removeButton = false }) {
 					<Card
 						key={station}
 						sx={{
-							width: { xs: '100%', md: 300 },
+							width: { xs: '100%', md: 350 },
 							minHeight: 240,
 							position: 'relative',
 							flexShrink: 0,

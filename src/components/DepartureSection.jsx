@@ -126,7 +126,7 @@ export default function DepartureSection() {
 								</div>
 							:	<Card
 									sx={{
-										width: { xs: '100%', md: 300 },
+										width: { xs: '100%', md: 350 },
 										minHeight: 240,
 										position: 'relative',
 										flexShrink: 0,
@@ -158,12 +158,12 @@ export default function DepartureSection() {
 									autoFocus
 								/>
 							</Stack>
-							<Box sx={{ mt: 2, width: { xs: '100%', md: 300 } }}>
+							<Box sx={{ mt: 2, width: { xs: '100%', md: 350 } }}>
 								{serchedStation ?
 									<DepartureCard key={`search-${serchedStation.value}`} station={serchedStation.value} addButton />
 								:	<Card
 										sx={{
-											width: { xs: '100%', md: 300 },
+											width: { xs: '100%', md: 350 },
 											minHeight: 240,
 											position: 'relative',
 											flexShrink: 0,
@@ -198,14 +198,14 @@ export default function DepartureSection() {
 			>
 				{myStations.map((sta) => (
 					<Box sx={{ scrollSnapAlign: { xs: 'center', md: 'none' } }} key={sta}>
-						<Box sx={{ width: { xs: '85vw', md: 300 } }}>
+						<Box sx={{ width: { xs: '85vw', md: 350 } }}>
 							<DepartureCard key={`my-${sta}`} station={sta} removeButton />
 						</Box>
 					</Box>
 				))}
 				<Card
 					sx={{
-						width: { xs: '85%', md: 300 },
+						width: { xs: '85%', md: 350 },
 						flexShrink: 0,
 						scrollSnapAlign: { xs: 'center', md: 'none' },
 					}}
