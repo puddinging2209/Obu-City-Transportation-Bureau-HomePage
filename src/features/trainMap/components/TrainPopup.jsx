@@ -46,9 +46,10 @@ function TrainPopupContent({ train }) {
 		currentStop ? null : (
 			(() => {
 				const stops = train.rawTrainData.stops;
-				const j = stops.findIndex((s) => s.stopType === 'stop' && s.arr && sec < s.arr);
+				// 運転停車は旅客の停車駅ではないので、前後の停車駅の区間として扱う
+				const j = stops.findIndex((s) => s.stopType === 'stop' && !s.operationalStop && s.arr && sec < s.arr);
 				for (let i = j - 1; i >= 0; i--) {
-					if (stops[i].dep && stops[i].stopType === 'stop') {
+					if (stops[i].dep && stops[i].stopType === 'stop' && !stops[i].operationalStop) {
 						return [stops[i], stops[j]];
 					}
 				}
@@ -130,7 +131,7 @@ function TrainPopupContent({ train }) {
 				{currentStop ?
 					<>
 						<Typography sx={{ fontSize: '14px' }} noWrap>
-							{label(currentStop.id)} 停車中
+							{label(currentStop.id)} {currentStop.operationalStop ? '運転停車中' : '停車中'}
 						</Typography>
 						<Stack direction='row' alignItems='center' gap={0.5} display='inline-flex'>
 							<Typography

@@ -38,14 +38,16 @@ function buildBlocks(train, route, showPassStation) {
 
 	const anchors = [];
 	rows.forEach((row, i) => {
-		if (row.stopType === 'stop' || i === 0 || i === rows.length - 1) anchors.push(i);
+		// 運転停車は止まるが、旅客の停車駅ではないので、通過駅と同じ扱い(ブロックの区切りにしない)
+		if ((row.stopType === 'stop' && !row.operationalStop) || i === 0 || i === rows.length - 1) anchors.push(i);
 	});
 
 	const blocks = [];
 	for (let a = 0; a < anchors.length - 1; a++) {
 		const from = rows[anchors[a]];
 		const to = rows[anchors[a + 1]];
-		const passes = showPassStation ? rows.slice(anchors[a] + 1, anchors[a + 1]) : [];
+		const between = rows.slice(anchors[a] + 1, anchors[a + 1]);
+		const passes = showPassStation ? between : [];
 		const length =
 			from.timedIndex >= 0 && to.timedIndex >= 0 ?
 				route
@@ -56,29 +58,65 @@ function buildBlocks(train, route, showPassStation) {
 		const depT = from.dep ?? from.arr;
 		const arrT = to.arr ?? to.dep;
 		const duration = arrT - depT;
-		blocks.push({ from, to, passes, length, duration, depT, arrT });
+
+		// 線の長さ(px)
+		const sectionCount = passes.length + 1;
+		const sectionHeights = Array.from({ length: sectionCount }, (_, j) =>
+			sectionCount === 1 ? NO_PASS_HEIGHT
+			: j === 0 || j === sectionCount - 1 ? END_SECTION_HEIGHT
+			: PASS_SECTION_HEIGHT,
+		);
+		const totalHeight = sectionHeights.reduce((p, c) => p + c, 0);
+
+		// 列車位置を求めるための、止まる地点(停車駅と運転停車)。y はブロックの先頭からの位置(px)
+		const nodes = [{ y: 0, arrT: null, depT }];
+		for (const row of between) {
+			if (!row.operationalStop) continue;
+			const arr = row.arr ?? row.dep;
+			const dep = row.dep ?? row.arr;
+			const k = passes.indexOf(row);
+			const y =
+				k >= 0 ?
+					sectionHeights.slice(0, k + 1).reduce((p, c) => p + c, 0)
+				:	// 通過駅を表示していないときは、時刻に比例した位置
+					Math.min(Math.max((arr - depT) / (arrT - depT || 1), 0), 1) * totalHeight;
+			nodes.push({ y, arrT: arr, depT: dep });
+		}
+		nodes.push({ y: totalHeight, arrT, depT: null });
+
+		blocks.push({ from, to, passes, length, duration, depT, arrT, sectionHeights, nodes });
 	}
 	return { rows, blocks, lastRow: rows[anchors.at(-1)] };
 }
 
-/** 現在時刻 sec に対する列車の位置。停車中は駅の行、移動中はブロックと進み具合(0〜1)。通過駅との位置関係は考えない */
+/**
+ * 現在時刻 sec に対する列車の位置。
+ * 停車駅で停まっているときは駅の行、それ以外はブロックと、ブロックの先頭からの位置 y(px)。
+ * 運転停車でも停まり、止まる地点の間は実際の列車と同じ加減速で進める。通過駅の位置は考えない
+ */
 function locateMarker(rows, blocks, lastRow, sec) {
 	const t = sec < 10800 ? sec + 86400 : sec;
 	// 走行時間帯(始発駅の出発〜終着駅の到着)以外は出さない
 	const startT = rows[0].dep ?? rows[0].arr;
 	const endT = lastRow.arr ?? lastRow.dep;
-	if (t < startT || t > endT) return { row: null, block: null, fraction: 0 };
+	if (t < startT || t > endT) return { row: null, block: null, y: 0 };
 	for (let b = 0; b < blocks.length; b++) {
-		const block = blocks[b];
-		if (t < block.depT) return { row: block.from.index, block: null, fraction: 0 };
-		if (t < block.arrT) {
-			const span = block.arrT - block.depT;
-			// 実際の列車と同じ加減速カーブで進める(trainMapWorker.js と共通)
-			const fraction = span > 0 ? easedFraction(t - block.depT, span) : 0;
-			return { row: null, block: b, fraction: Math.round(Math.min(Math.max(fraction, 0), 1) * 10000) / 10000 };
+		const { nodes, from } = blocks[b];
+		for (let i = 0; i < nodes.length - 1; i++) {
+			const node = nodes[i];
+			const next = nodes[i + 1];
+			if (t < node.depT) {
+				return i === 0 ? { row: from.index, block: null, y: 0 } : { row: null, block: b, y: node.y };
+			}
+			if (t < next.arrT) {
+				const span = next.arrT - node.depT;
+				// 実際の列車と同じ加減速カーブで進める(trainMapWorker.js と共通)
+				const fraction = span > 0 ? Math.min(Math.max(easedFraction(t - node.depT, span), 0), 1) : 0;
+				return { row: null, block: b, y: Math.round((node.y + (next.y - node.y) * fraction) * 10) / 10 };
+			}
 		}
 	}
-	return { row: lastRow.index, block: null, fraction: 0 };
+	return { row: lastRow.index, block: null, y: 0 };
 }
 
 /** 列車位置。更新頻度は地図の列車表示と同じ updateFramerate */
@@ -95,7 +133,7 @@ function useTrainMarker(rows, blocks, lastRow) {
 		const tick = (now) => {
 			if (now - latestUpdatedAt >= frameIntervalMs - FRAME_TOLERANCE_MS) {
 				const next = locateMarker(rows, blocks, lastRow, getSimulationTime());
-				setMarker((prev) => (prev.row === next.row && prev.block === next.block && prev.fraction === next.fraction ? prev : next));
+				setMarker((prev) => (prev.row === next.row && prev.block === next.block && prev.y === next.y ? prev : next));
 				latestUpdatedAt = now;
 			}
 			id = requestAnimationFrame(tick);
@@ -107,9 +145,16 @@ function useTrainMarker(rows, blocks, lastRow) {
 	return marker;
 }
 
-function TimeLink({ sec, onSelect }) {
+function TimeLink({ sec, onSelect, small }) {
 	return (
-		<Link component='button' type='button' color='text.primary' underline='always' onClick={() => onSelect(sec)} sx={{ textAlign: 'left' }}>
+		<Link
+			component='button'
+			type='button'
+			color={small ? 'text.secondary' : 'text.primary'}
+			underline='always'
+			onClick={() => onSelect(sec)}
+			sx={{ textAlign: small ? 'right' : 'left', fontSize: small ? '11px' : undefined, lineHeight: small ? 1.2 : undefined }}
+		>
 			{getTime(sec)}
 		</Link>
 	);
@@ -155,7 +200,7 @@ function MarkerAnchor({ top, icon }) {
 
 /** 駅の 1 行。高さ 0 で、前後の線の継ぎ目の位置に重ねて表示する */
 const StationRow = React.memo(function StationRow({ row, columns, onSelect, hasMarker, markerIcon, isDark }) {
-	const isPass = row.stopType !== 'stop';
+	const isPass = row.stopType !== 'stop' || row.operationalStop;
 	return (
 		<Box
 			sx={{
@@ -169,9 +214,15 @@ const StationRow = React.memo(function StationRow({ row, columns, onSelect, hasM
 				zIndex: 1,
 			}}
 		>
-			<Stack direction='column' sx={{ alignItems: 'flex-start' }}>
+			<Stack direction='column' sx={{ alignItems: row.operationalStop ? 'flex-end' : 'flex-start' }}>
 				{isPass ?
-					null // 通過駅の時刻は表示しない
+					// 通過駅の時刻は表示しない。運転停車だけ、到着・出発を小さな灰色で出す
+					row.operationalStop ?
+						<>
+							{row.arr != null && <TimeLink sec={row.arr} small onSelect={onSelect} />}
+							{row.dep != null && <TimeLink sec={row.dep} small onSelect={onSelect} />}
+						</>
+					:	null
 				:	<>
 						{row.arr != null && <TimeLink sec={row.arr} onSelect={onSelect} />}
 						{row.dep != null && <TimeLink sec={row.dep} onSelect={onSelect} />}
@@ -219,16 +270,9 @@ function formatDuration(sec, showSeconds) {
 }
 
 /** 停車駅から次の停車駅まで(通過駅を含む)。線の色は 1 区間ごとに、走っている路線の色 */
-const TrainBlock = React.memo(function TrainBlock({ block, columns, showSeconds, onSelect, markerFraction, markerOnFrom, markerIcon, isDark }) {
-	const { from, to, passes, length, duration } = block;
+const TrainBlock = React.memo(function TrainBlock({ block, columns, showSeconds, onSelect, markerY, markerOnFrom, markerIcon, isDark }) {
+	const { from, to, passes, length, duration, sectionHeights } = block;
 	const rowsAfter = [...passes, to];
-	const sectionCount = rowsAfter.length;
-	const sectionHeights = rowsAfter.map((_, j) =>
-		sectionCount === 1 ? NO_PASS_HEIGHT
-		: j === 0 || j === sectionCount - 1 ? END_SECTION_HEIGHT
-		: PASS_SECTION_HEIGHT,
-	);
-	const totalHeight = sectionHeights.reduce((p, c) => p + c, 0);
 	const speed = duration > 0 ? ((length / 1000 / duration) * 3600).toFixed(2) : null;
 
 	return (
@@ -266,11 +310,12 @@ const TrainBlock = React.memo(function TrainBlock({ block, columns, showSeconds,
 						gridTemplateColumns: columns,
 						columnGap: '6px',
 						pointerEvents: 'none',
+						zIndex: 2, // 駅の行(z-index: 1)より手前に出して、三角形が通過駅の「レ」の背景に隠れないようにする
 					}}
 				>
 					<Box />
 					<Box sx={{ position: 'relative' }}>
-						{markerFraction != null && <MarkerAnchor top={`${markerFraction * totalHeight}px`} icon={markerIcon} />}
+						{markerY != null && <MarkerAnchor top={`${markerY}px`} icon={markerIcon} />}
 					</Box>
 					<Box sx={{ position: 'relative' }}>
 						<Typography
@@ -311,7 +356,7 @@ export function TrainInfo({ train }) {
 	const length = route.flat().reduce((p, c) => p + c.length, 0);
 	const { rows, blocks, lastRow } = React.useMemo(() => buildBlocks(train, route, showPassStation), [train, route, showPassStation]);
 	const marker = useTrainMarker(rows, blocks, lastRow);
-	const stops = rows.filter((s) => s.stopType === 'stop');
+	const stops = rows.filter((s) => s.stopType === 'stop' && !s.operationalStop);
 	// 地図の三角形表示と同じアイコン。種別は types.json の並び順、行はダークなら下段(layers/trains.js と同じ)
 	const isDark = theme.palette.mode === 'dark';
 	const typeColorMode = theme.palette.mode === 'dark' && changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
@@ -342,7 +387,7 @@ export function TrainInfo({ train }) {
 						columns={columns}
 						showSeconds={showSeconds}
 						onSelect={onSelect}
-						markerFraction={marker.block === i ? marker.fraction : null}
+						markerY={marker.block === i ? marker.y : null}
 						markerOnFrom={marker.row === block.from.index}
 						markerIcon={markerIcon}
 						isDark={isDark}

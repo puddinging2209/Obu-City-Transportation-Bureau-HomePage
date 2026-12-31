@@ -59,10 +59,14 @@ export function BottomSheet() {
 	// maxFromStart: 掴んだ時点の高さより伸ばせないようにする(中身を掴んだときは上に伸ばさない)
 	const startDrag = (y, maxFromStart = false) => {
 		const sheet = sheetRef.current;
+		const startHeight = sheet.offsetHeight;
+		// 上限(max-height)を広げる前に、いまの高さを固定する。
+		// 先に広げると、高さが中身に合わせた「auto」のままだと掴んだ瞬間に上限まで伸びてしまう
+		sheet.style.height = `${startHeight}px`;
 		dragRef.current = {
 			metrics: getMetrics(),
 			startY: y,
-			startHeight: sheet.offsetHeight,
+			startHeight,
 			maxFromStart,
 			lastY: y,
 			lastTime: performance.now(),

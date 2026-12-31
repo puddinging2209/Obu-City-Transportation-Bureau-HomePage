@@ -65,10 +65,13 @@ function searchStops(train, lineCode, prevArr, index) {
 			if (lineCode == 'TT' && (stationId === 'tgw' || stationId === 'hsd' || (stationId === 'ktk' && sta.stopType === 2))) return null;
 			if (lineCode == 'MY' && stationId === 'kry') return null;
 			if (![1, 2].includes(sta.stopType)) return null;
+			// 運転停車: 通過扱いだが、到着時刻と出発時刻の両方があり、停車時間がある。通常の停車と同じように止まる
+			const operationalStop = sta.stopType === 2 && sta.arrival != null && sta.departure != null && sta.departure > sta.arrival;
 			const nextTrainNum = i === train.timetable._data.length - 1 && train.note?.includes('次') ? train.note.replace('次', '') : null;
 			return {
 				id: stationId,
-				stopType: sta.stopType === 1 ? 'stop' : 'pass',
+				stopType: sta.stopType === 1 || operationalStop ? 'stop' : 'pass',
+				operationalStop, // 列車情報では通過駅と同じ見た目(小さな灰色の時刻つき)で出す
 				arr: sta.arrival ?? (!(index === 0 && i === train.timetable.firstStationIndex) ? sta.departure : prevArr) ?? null,
 				dep: sta.departure ?? null,
 				lineName: sta.lineName,
@@ -95,6 +98,7 @@ function formatStops(trains) {
 				arr: timetables[i].arr,
 				dep: timetables[i + 1].dep,
 				lineName: timetables[i].lineName,
+				operationalStop: timetables[i].operationalStop || timetables[i + 1].operationalStop,
 			});
 		} else if (i > 0 && timetables[i - 1].id === timetables[i].id) {
 			continue;
