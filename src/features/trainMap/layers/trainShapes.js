@@ -1,7 +1,7 @@
 import typesData from '../../../data/types.json';
 
 // ===================================================================
-// 列車の3D形状（実寸[m]）。長さ・編成数は trainMapWorker.js の CAR_LENGTH_M / CAR_COUNT
+// 列車の3D形状（実寸[m]）。長さ・編成数は trainMapWorker.js の CAR_LENGTH_M と、列車ごとの両数(utils/Train.js の getCars)
 // ===================================================================
 export const CAR_WIDTH_M = 14;
 export const CAR_HEIGHT_M = 16;

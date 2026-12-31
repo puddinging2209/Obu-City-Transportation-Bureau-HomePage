@@ -3,6 +3,7 @@ import lineShapeData from '../../data/lineShape.json';
 import routesData from '../../data/routes.json';
 import stationsData from '../../data/stations.json';
 import typesData from '../../data/types.json';
+import { getCars } from '../../utils/Train.js';
 import { easedFraction } from './trainEasing';
 
 const typeExceptions = {
@@ -286,13 +287,24 @@ function routePoint({ pieces, reverse }, d, hint) {
 // ===================================================================
 // 編成（各両をルートに沿って配置）
 // ===================================================================
-const CAR_COUNT = 4; // 編成の中央が列車の座標
+const DEFAULT_CAR_COUNT = 4; // 両数が分からない列車の編成(編成の中央が列車の座標)
 const CAR_LENGTH_M = 30; // 1両の長さ
 const CAR_GAP_M = 1; // 両間の隙間
 
-// 連結した編成どうしの中心間距離(編成全体の長さ + 連結部の隙間)
-const TRAIN_LENGTH_M = CAR_COUNT * CAR_LENGTH_M + (CAR_COUNT - 1) * CAR_GAP_M;
-const COUPLED_PITCH_M = TRAIN_LENGTH_M + CAR_GAP_M;
+const carCountCache = new Map();
+/** 列車番号に対応する両数(utils/Train.js の getCars)。取得できなければ 4 両 */
+function getCarCount(number) {
+	if (!carCountCache.has(number)) {
+		const count = Math.floor(Number(getCars(number)));
+		carCountCache.set(number, count > 0 ? count : DEFAULT_CAR_COUNT);
+	}
+	return carCountCache.get(number);
+}
+
+/** 編成全体の長さ(m) */
+function trainLengthM(carCount) {
+	return carCount * CAR_LENGTH_M + (carCount - 1) * CAR_GAP_M;
+}
 
 // 左側通行: 線路の中心から進行方向に対して左へずらす距離(m)
 const LANE_OFFSET_M = 8;
@@ -301,17 +313,19 @@ const SIDING_SPACING_M = 16;
 
 // 横にずらした経路を作るための標本の取り方(m)
 const OFFSET_PATH_STEP_M = 5;
-const OFFSET_PATH_HALF_SPAN_M = 150;
+const OFFSET_PATH_MIN_HALF_SPAN_M = 150;
 
 /**
  * ルート上の centerD の前後で、進行方向の左へ leftOffset だけずらした曲線(折れ線)を作る。
  * 各点は { lng, lat, s }。s はこの曲線に沿った距離で、centerD に対応する点が s = 0
  */
-function buildOffsetPath(path, centerD, hint, leftOffset) {
-	const count = Math.floor((OFFSET_PATH_HALF_SPAN_M * 2) / OFFSET_PATH_STEP_M) + 1;
+function buildOffsetPath(path, centerD, hint, leftOffset, carCount) {
+	// 長い編成でも前後端が範囲に収まるように、半幅は編成の半分の長さ + 余裕(標本間隔の倍数)
+	const halfSpan = Math.ceil(Math.max(OFFSET_PATH_MIN_HALF_SPAN_M, trainLengthM(carCount) / 2 + 30) / OFFSET_PATH_STEP_M) * OFFSET_PATH_STEP_M;
+	const count = Math.floor((halfSpan * 2) / OFFSET_PATH_STEP_M) + 1;
 	const points = [];
 	for (let i = 0; i < count; i++) {
-		points.push(routePoint(path, centerD - OFFSET_PATH_HALF_SPAN_M + i * OFFSET_PATH_STEP_M, hint));
+		points.push(routePoint(path, centerD - halfSpan + i * OFFSET_PATH_STEP_M, hint));
 	}
 
 	const cosLat = Math.cos((points[(count - 1) >> 1][1] * Math.PI) / 180);
@@ -357,12 +371,12 @@ function offsetPathPoint(points, s) {
  * 先頭(進行方向の先頭車両)が 0 番目。各両の向きは前端→後端の線路形状で決まる。
  * 横にずらした曲線に沿って並べるので、カーブでも両どうしの間隔が変わらない
  */
-function calcCars(path, centerD, hint, leftOffset) {
-	const curve = buildOffsetPath(path, centerD, hint, leftOffset);
+function calcCars(path, centerD, hint, leftOffset, carCount) {
+	const curve = buildOffsetPath(path, centerD, hint, leftOffset, carCount);
 	const pitch = CAR_LENGTH_M + CAR_GAP_M;
 	const cars = [];
-	for (let i = 0; i < CAR_COUNT; i++) {
-		const s = ((CAR_COUNT - 1) / 2 - i) * pitch; // i=0 が進行方向の最前
+	for (let i = 0; i < carCount; i++) {
+		const s = ((carCount - 1) / 2 - i) * pitch; // i=0 が進行方向の最前
 		cars.push(...offsetPathPoint(curve, s + CAR_LENGTH_M / 2), ...offsetPathPoint(curve, s - CAR_LENGTH_M / 2));
 	}
 	return cars;
@@ -539,7 +553,7 @@ function calcTrainPosition(train, sec) {
 		// 始発駅・終着駅は除く途中駅で、停車時間が長い列車
 		waiting: state.kind === 'dwell' && state.index > 0 && state.stopType === 'stop' && state.dwellSec >= PASS_WAIT_DWELL_SEC,
 	};
-	return { result, path, centerD, hint: piece.index, coupleKey: getCoupleKey(train, timed, state, piece.line, piece.dir) };
+	return { result, path, centerD, hint: piece.index, carCount: getCarCount(train.number), coupleKey: getCoupleKey(train, timed, state, piece.line, piece.dir) };
 }
 
 /**
@@ -581,7 +595,7 @@ function assignSidings(results) {
 
 /**
  * 連結している列車(同じ coupleKey)を、進行方向に前後へつなげて並べる。
- * 並び順は列車番号順。同じ時刻表の列車は同じ位置にいるので、中心を編成の長さぶんずつずらす
+ * 並び順は列車番号順。同じ時刻表の列車は同じ位置にいるので、中心を編成の長さ(両数が違えば編成ごとの長さ)ぶんずつずらす
  */
 function coupleTrains(calculated) {
 	const groups = new Map();
@@ -593,8 +607,13 @@ function coupleTrains(calculated) {
 	for (const group of groups.values()) {
 		if (group.length < 2) continue;
 		group.sort((a, b) => String(a.result.number).localeCompare(String(b.result.number)));
+		// 全体の長さ(編成の長さ + 連結部の隙間)の中央が、もとの位置になるように並べる
+		const lengths = group.map((entry) => trainLengthM(entry.carCount));
+		const total = lengths.reduce((p, c) => p + c, 0) + (group.length - 1) * CAR_GAP_M;
+		let head = -total / 2;
 		group.forEach((entry, index) => {
-			entry.centerD += (index - (group.length - 1) / 2) * COUPLED_PITCH_M;
+			entry.centerD += head + lengths[index] / 2;
+			head += lengths[index] + CAR_GAP_M;
 			// 三角形表示では連結せず重ねるので、ずらす前の位置も残す
 			entry.result.basePosition = entry.result.position;
 			entry.result.position = routePoint(entry.path, entry.centerD, entry.hint);
@@ -612,8 +631,8 @@ function calcPositions(sec) {
 	coupleTrains(calculated);
 	const results = calculated.map((entry) => entry.result);
 	assignSidings(results);
-	for (const { result, path, centerD, hint } of calculated) {
-		result.cars = calcCars(path, centerD, hint, LANE_OFFSET_M + result.siding * SIDING_SPACING_M);
+	for (const { result, path, centerD, hint, carCount } of calculated) {
+		result.cars = calcCars(path, centerD, hint, LANE_OFFSET_M + result.siding * SIDING_SPACING_M, carCount);
 	}
 	return results;
 }
