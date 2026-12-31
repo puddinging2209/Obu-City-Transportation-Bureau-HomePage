@@ -36,7 +36,7 @@ export function BottomSheet() {
 	const dragRef = React.useRef(null);
 	const [height, setHeight] = React.useState(null); // px。null は中身に合わせる
 
-	// 開くたびに高さを初期状態へ戻す
+	// 開いたとき、および中身(コンポーネントや渡す props)が変わったときに、高さを初期状態(中身に合わせた高さ)へ戻す
 	React.useLayoutEffect(() => {
 		if (!isBottomSheetOpen) return;
 		if (sheetRef.current) {
@@ -44,7 +44,7 @@ export function BottomSheet() {
 			sheetRef.current.style.maxHeight = '';
 		}
 		setHeight(null);
-	}, [isBottomSheetOpen]);
+	}, [isBottomSheetOpen, bottomSheet.component, bottomSheet.props]);
 
 	/** 高さの範囲(px)。中身が少なければ、それ以上は広げられない */
 	const getMetrics = () => {
