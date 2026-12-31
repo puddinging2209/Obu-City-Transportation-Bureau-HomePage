@@ -4,12 +4,12 @@ import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, T
 import { styled, useTheme } from '@mui/material/styles';
 import { useAtomValue } from 'jotai';
 
-import StopRow from './StopRow.jsx';
-
 import { settingsAtom } from '../atom/atom.js';
 import formatStops from '../utils/formatStops.js';
 import { label } from '../utils/Station.js';
+import { getCars } from '../utils/Train.js';
 import { LineContext } from './DepartureCard.jsx';
+import StopRow from './StopRow.jsx';
 
 import types from '../data/types.json';
 
@@ -39,6 +39,8 @@ export default function TrainStopsDialog({ dep, line, isShowDialog, onClose, emp
 	}, [isShowDialog, multilayer]);
 
 	const l = line ?? React.useContext(LineContext);
+
+	const cars = getCars(dep.multilayer ? dep.train[multilayer].number : dep.train.number);
 
 	if (!dep || !l) return null;
 
@@ -71,7 +73,7 @@ export default function TrainStopsDialog({ dep, line, isShowDialog, onClose, emp
 							}
 						</Typography>
 						<Typography variant='body1' noWrap>
-							{!dep.multilayer ? dep.train.number : dep.train[multilayer].number}
+							{cars}両 {!dep.multilayer ? dep.train.number : dep.train[multilayer].number}
 						</Typography>
 					</Box>
 				)}

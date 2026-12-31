@@ -1,3 +1,5 @@
+import unyoData from '../data/unyo.json';
+
 import { id, label } from './Station.js';
 
 export function isOutOfService(type) {
@@ -66,4 +68,19 @@ export function typeName(train, diagram, station = null) {
 	});
 
 	return type;
+}
+
+export function getCars(trainNum) {
+	const result = Object.values(unyoData)
+		.flat()
+		.find((u) => u.trains.includes(trainNum))?.cars;
+	if (result) return result;
+	return (
+		Object.values(unyoData)
+			.flat()
+			.find((u) => u.trains.includes(`${trainNum}-f`))?.cars +
+		Object.values(unyoData)
+			.flat()
+			.find((u) => u.trains.includes(`${trainNum}-r`))?.cars
+	);
 }

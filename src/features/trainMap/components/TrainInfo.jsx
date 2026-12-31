@@ -7,6 +7,7 @@ import routesData from '../../../data/routes.json';
 import typesData from '../../../data/types.json';
 import { name } from '../../../utils/Station';
 import { toTimeString as getTime, toTime } from '../../../utils/Time';
+import { getCars } from '../../../utils/Train.js';
 import { setSecondAtom, simulationTimeGetterAtom } from '../states/time';
 import { easedFraction } from '../trainEasing';
 
@@ -20,7 +21,7 @@ const FRAME_TOLERANCE_MS = 2; // TrainMap.jsx と同じ
 // 100×100 の区画が横に種別順、縦に[ライト用, ダーク用]で並ぶ。三角形は上向きなので 180 度回して使う
 const ICON_URL = './icons/triangle.svg';
 const ICON_CELL_PX = 100;
-const ICON_COLUMNS = 12;
+const ICON_COLUMNS = 13;
 const MARKER_SIZE_PX = 28; // 区画 1 つぶんの表示サイズ
 
 /**
@@ -108,14 +109,7 @@ function useTrainMarker(rows, blocks, lastRow) {
 
 function TimeLink({ sec, onSelect }) {
 	return (
-		<Link
-			component='button'
-			type='button'
-			color='text.primary'
-			underline='always'
-			onClick={() => onSelect(sec)}
-			sx={{ textAlign: 'left' }}
-		>
+		<Link component='button' type='button' color='text.primary' underline='always' onClick={() => onSelect(sec)} sx={{ textAlign: 'left' }}>
 			{getTime(sec)}
 		</Link>
 	);
@@ -181,8 +175,7 @@ const StationRow = React.memo(function StationRow({ row, columns, onSelect, hasM
 				:	<>
 						{row.arr != null && <TimeLink sec={row.arr} onSelect={onSelect} />}
 						{row.dep != null && <TimeLink sec={row.dep} onSelect={onSelect} />}
-					</>
-				}
+					</>}
 			</Stack>
 			<Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
 				<Box sx={{ position: 'relative', display: 'flex', zIndex: 1 }}>
@@ -211,10 +204,7 @@ const StationRow = React.memo(function StationRow({ row, columns, onSelect, hasM
 				</Box>
 			</Box>
 			<Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-				<Typography
-					textAlign='left'
-					sx={isPass ? { fontSize: '11px', color: 'text.secondary', lineHeight: 1.2 } : undefined}
-				>
+				<Typography textAlign='left' sx={isPass ? { fontSize: '11px', color: 'text.secondary', lineHeight: 1.2 } : undefined}>
 					{name(row.id)}
 				</Typography>
 			</Box>
@@ -261,7 +251,9 @@ const TrainBlock = React.memo(function TrainBlock({ block, columns, showSeconds,
 							</Box>
 							<Box />
 						</Box>
-						{j < rowsAfter.length - 1 && <StationRow row={next} columns={columns} onSelect={onSelect} hasMarker={false} markerIcon={markerIcon} isDark={isDark} />}
+						{j < rowsAfter.length - 1 && (
+							<StationRow row={next} columns={columns} onSelect={onSelect} hasMarker={false} markerIcon={markerIcon} isDark={isDark} />
+						)}
 					</React.Fragment>
 				))}
 
@@ -278,9 +270,7 @@ const TrainBlock = React.memo(function TrainBlock({ block, columns, showSeconds,
 				>
 					<Box />
 					<Box sx={{ position: 'relative' }}>
-						{markerFraction != null && (
-							<MarkerAnchor top={`${markerFraction * totalHeight}px`} icon={markerIcon} />
-						)}
+						{markerFraction != null && <MarkerAnchor top={`${markerFraction * totalHeight}px`} icon={markerIcon} />}
 					</Box>
 					<Box sx={{ position: 'relative' }}>
 						<Typography
@@ -341,7 +331,7 @@ export function TrainInfo({ train }) {
 				</Typography>
 				<Typography>
 					{stops.length - 1} / {rows.length - 1}駅停車 {((length / 1000 / (rows.at(-1).arr - rows[0].dep)) * 3600).toFixed(2)}
-					km/h
+					km/h {getCars(train.number)}両
 				</Typography>
 			</Stack>
 			<Stack sx={{ paddingBlock: '16px' }}>
@@ -358,7 +348,14 @@ export function TrainInfo({ train }) {
 						isDark={isDark}
 					/>
 				))}
-				<StationRow row={lastRow} columns={columns} onSelect={onSelect} hasMarker={marker.row === lastRow.index} markerIcon={markerIcon} isDark={isDark} />
+				<StationRow
+					row={lastRow}
+					columns={columns}
+					onSelect={onSelect}
+					hasMarker={marker.row === lastRow.index}
+					markerIcon={markerIcon}
+					isDark={isDark}
+				/>
 			</Stack>
 		</Stack>
 	);

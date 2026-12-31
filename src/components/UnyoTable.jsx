@@ -101,7 +101,7 @@ function TrainChip({ no, typeName, theme, handleClick }) {
 				cursor: 'pointer',
 			}}
 			onClick={() => {
-				handleClick(no);
+				handleClick(no.split('-')[0]);
 			}}
 		>
 			{baseNumber(no)}

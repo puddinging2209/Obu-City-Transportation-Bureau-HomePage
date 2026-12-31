@@ -10,6 +10,7 @@ import TrainStopsDialog from './TrainStopsDialog.jsx';
 import { settingsAtom } from '../atom/atom.js';
 import { label } from '../utils/Station.js';
 import { toTimeString } from '../utils/Time.js';
+import { getCars } from '../utils/Train.js';
 
 import types from '../data/types.json';
 
@@ -20,7 +21,12 @@ function DepartureRow({ dep, needId = false, station }) {
 	const showSeconds = useAtomValue(settingsAtom).general.showSeconds;
 	const typeColorMode =
 		theme.palette.mode === 'dark' && useAtomValue(settingsAtom).general.changeTypeColorInDarkToLight ? 'light' : theme.palette.mode;
-	const timeWidth = 42 * (!showSeconds ? 1 : 1.6);
+	const timeWidth = 42 * (!showSeconds ? 1 : 1.4);
+
+	const cars =
+		!dep.multilayer ?
+			getCars(dep.train.number) + (dep.train2 ? getCars(dep.train2.number) : 0)
+		:	dep.train.reduce((acc, t) => acc + getCars(t.number), 0);
 
 	return (
 		<>
@@ -68,6 +74,20 @@ function DepartureRow({ dep, needId = false, station }) {
 							<OverflowMarquee>{label(dep.terminal)}</OverflowMarquee>
 						</Box>
 					</Grid>
+
+					{/* 両数 */}
+					{dep.train.number !== '' && (
+						<Grid
+							sx={{
+								flex: `0 0 24px`,
+								textAlign: 'right',
+							}}
+						>
+							<Typography variant='body2' fontWeight='bold' noWrap>
+								{cars}両
+							</Typography>
+						</Grid>
+					)}
 
 					{/* 時刻 */}
 					<Grid

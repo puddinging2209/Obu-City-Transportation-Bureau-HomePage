@@ -172,6 +172,7 @@ function mergeMultilayerTrain(deps) {
 					...dep,
 					multilayer: false,
 					train: dep.train,
+					train2: deps[i + 1].train,
 				});
 		} else if (i > 0 && Math.abs(Number(deps[i - 1].train.number) - Number(deps[i].train.number)) === 100 && deps[i - 1].time === deps[i].time) {
 			continue;
