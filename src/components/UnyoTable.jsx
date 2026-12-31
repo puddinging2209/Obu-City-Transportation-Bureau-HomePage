@@ -16,6 +16,11 @@ const keys = Object.keys(unyoData);
 const stationName = (id) => stations[id]?.name ?? id;
 const baseNumber = (no) => no.replace(/-[fr]$/, '');
 
+const typesOrder = Object.keys(typesData).reduce((acc, name, index) => {
+	acc[name] = index;
+	return acc;
+}, {});
+
 // 翌日の運用をたどって、つながっている運用(循環)ごとに分ける
 function toLoops(units) {
 	const byId = new Map(units.map((u) => [u.id, u]));
@@ -168,9 +173,9 @@ export default function UnyoTable() {
 	const usedTypes = types ? [...new Set(types.values())].filter((t) => typesData[t]) : [];
 
 	const handleTrainClick = (no) => {
+		if (!trainCache.has(no)) return;
 		setClickedTrain(no);
 		setIsOpenDialog(true);
-		console.log(no, trainCache.get(no));
 	};
 
 	return (
@@ -197,12 +202,14 @@ export default function UnyoTable() {
 				</Box>
 			:	<>
 					<Stack direction='row' flexWrap='wrap' gap={2} sx={{ px: 1, py: 1 }}>
-						{usedTypes.map((name) => (
-							<Stack key={name} direction='row' alignItems='center' gap={0.5}>
-								<Box sx={{ width: 12, height: 12, borderRadius: 0.5, background: typesData[name].color[theme] }} />
-								<Typography variant='caption'>{name}</Typography>
-							</Stack>
-						))}
+						{usedTypes
+							.toSorted((a, b) => typesOrder[a] - typesOrder[b])
+							.map((name) => (
+								<Stack key={name} direction='row' alignItems='center' gap={0.5}>
+									<Box sx={{ width: 12, height: 12, borderRadius: 0.5, background: typesData[name].color[theme] }} />
+									<Typography variant='caption'>{name}</Typography>
+								</Stack>
+							))}
 					</Stack>
 
 					<Stack direction='row' justifyContent='flex-end' gap={1} sx={{ mb: 1 }}>
@@ -233,7 +240,7 @@ export default function UnyoTable() {
 					{loops.map((loop) => (
 						<Box key={loop[0].id} component='section' sx={{ mb: 4, pl: 1, borderLeft: 4, borderColor: 'primary.main' }}>
 							<Typography variant='subtitle1' component='h2' sx={{ fontWeight: 700, mb: 0.5 }}>
-								{loop[0].id}〜{loop[loop.length - 1].id}（{loop.length}日で一巡）
+								{loop[0].id}〜{loop[loop.length - 1].id}
 							</Typography>
 							{loop.map((u, index) => (
 								<Accordion
@@ -251,7 +258,8 @@ export default function UnyoTable() {
 												{u.id}
 											</Typography>
 											<Typography variant='body2' color='text.secondary'>
-												{baseNumber(u.trains[0])}〜{baseNumber(u.trains[u.trains.length - 1])}（{u.trains.length}本）
+												{baseNumber(u.trains[0])}〜{baseNumber(u.trains[u.trains.length - 1])}（{u.trains.length}本） {u.cars}
+												両
 											</Typography>
 										</Stack>
 									</AccordionSummary>
