@@ -224,7 +224,7 @@ async function getDeparture(station, direction, showOutOfServices = false) {
 				train: tra,
 			};
 		})
-		.sort((a, b) => adjustTime(a.time) - adjustTime(b.time));
+		.sort((a, b) => (a.time !== b.time ? adjustTime(a.time) - adjustTime(b.time) : a.train.number - b.train.number));
 	return mergeMultilayerTrain(result);
 }
 export { getDeparture };
